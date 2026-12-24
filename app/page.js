@@ -74,11 +74,32 @@ export default async function Home() {
 
   const email = content.contact_email || "aksarabawana@gmail.com";
 
+  const logo = content.logo_url || "";
+  const directorName = content.director_name || "";
+  const directorTitle = content.director_title || "Direktur Utama";
+  const directorPhoto = content.director_photo || "";
+  const heroBackground = content.hero_background || "";
+
+  const ecosystemTitle =
+    content.ecosystem_title || "Satu Ekosistem, Banyak Kemungkinan.";
+
+  const ecosystemDescription =
+    content.ecosystem_description ||
+    "Tiga ruang yang bergerak bersama untuk menghadirkan nilai, karya, dan perubahan.";
+
   return (
     <main>
       <header className="navbar">
         <a className="brand" href="/">
-          <span className="brand-mark">A.</span>
+          {logo ? (
+            <img
+              src={logo}
+              alt="Logo Aksara Bawana"
+              className="navbar-logo"
+            />
+          ) : (
+            <span className="brand-mark">A.</span>
+          )}
           <span>AKSARA <b>BAWANA</b></span>
         </a>
 
@@ -95,7 +116,19 @@ export default async function Home() {
         </a>
       </header>
 
-      <section className="hero" id="beranda">
+      <section
+        className="hero"
+        id="beranda"
+        style={
+          heroBackground
+            ? {
+                backgroundImage: `linear-gradient(90deg, rgba(35, 8, 12, 0.94) 0%, rgba(75, 13, 22, 0.82) 55%, rgba(35, 8, 12, 0.58) 100%), url("${heroBackground}")`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }
+            : undefined
+        }
+      >
         <div className="hero-content">
           <div className="hero-label">
             <span className="live-dot" />
@@ -121,19 +154,27 @@ export default async function Home() {
           </div>
         </div>
 
-        <div className="hero-art">
-          <div className="art-circle circle-one" />
-          <div className="art-circle circle-two" />
-          <div className="art-square">
-            <span>A</span>
+        <div className="hero-director">
+          {directorPhoto ? (
+            <img
+              src={directorPhoto}
+              alt={directorName || "Direktur Utama Aksara Bawana"}
+              className="director-photo"
+            />
+          ) : (
+            <div className="director-photo-placeholder">
+              <span>A.</span>
+              <small>LEADERSHIP</small>
+            </div>
+          )}
+
+          <div className="director-caption">
+            <span className="director-caption-label">
+              LEADERSHIP PROFILE
+            </span>
+            <h2>{directorName || "Aksara Bawana"}</h2>
+            <p>{directorTitle}</p>
           </div>
-          <div className="art-sticker">
-            CREATE<br />CONNECT<br />GROW.
-          </div>
-          <div className="art-caption">
-            RUANG KOLABORASI<br />TANPA BATAS
-          </div>
-          <div className="art-star">✳</div>
         </div>
 
         <div className="hero-side-text">
@@ -182,17 +223,10 @@ export default async function Home() {
         <div className="services-heading">
           <div>
             <div className="section-tag">02 / WHAT WE DO</div>
-            <h2>
-              Satu ekosistem.
-              <br />
-              <span>Banyak kemungkinan.</span>
-            </h2>
+            <h2>{ecosystemTitle}</h2>
           </div>
 
-          <p>
-            Tiga ruang yang bergerak bersama untuk menghadirkan
-            nilai, karya, dan perubahan.
-          </p>
+          <p>{ecosystemDescription}</p>
         </div>
 
         <div className="service-grid">
@@ -236,10 +270,7 @@ export default async function Home() {
               <article className="hot-news-card" key={item.id}>
                 {item.cover_image ? (
                   <div className="hot-news-image">
-                    <img
-                      src={item.cover_image}
-                      alt={item.title}
-                    />
+                    <img src={item.cover_image} alt={item.title} />
                   </div>
                 ) : (
                   <div className="hot-news-placeholder">
@@ -282,9 +313,30 @@ export default async function Home() {
         )}
       </section>
 
+      {content.partnership_file && (
+        <section className="partnership-document">
+          <div className="section-tag">04 / PARTNERSHIP DOCUMENT</div>
+          <h2>
+            {content.partnership_title || "Jalin Kerja Sama Bersama Kami"}
+          </h2>
+          <p>
+            {content.partnership_description ||
+              "Unduh dokumen resmi permohonan kerja sama Aksara Bawana."}
+          </p>
+          <a
+            href={content.partnership_file}
+            target="_blank"
+            rel="noreferrer"
+            className="primary-button"
+          >
+            Unduh Surat Kerja Sama ↗
+          </a>
+        </section>
+      )}
+
       <section className="statement">
         <div className="statement-shape">✳</div>
-        <div className="section-tag">04 / OUR BELIEF</div>
+        <div className="section-tag">05 / OUR BELIEF</div>
         <h2>
           Gagasan tidak seharusnya berhenti
           <span> hanya menjadi gagasan.</span>
@@ -296,7 +348,7 @@ export default async function Home() {
       </section>
 
       <section className="contact" id="kolaborasi">
-        <div className="section-tag">05 / LET'S WORK TOGETHER</div>
+        <div className="section-tag">06 / LET'S WORK TOGETHER</div>
         <h2>
           Punya ide?
           <br />
@@ -307,10 +359,7 @@ export default async function Home() {
           Kami siap mendengar gagasanmu.
         </p>
 
-        <a
-          href={`mailto:${email}`}
-          className="primary-button"
-        >
+        <a href={`mailto:${email}`} className="primary-button">
           Hubungi Aksara Bawana <span>↗</span>
         </a>
 
@@ -330,7 +379,15 @@ export default async function Home() {
 
       <footer className="footer">
         <a className="brand footer-brand" href="/">
-          <span className="brand-mark">A.</span>
+          {logo ? (
+            <img
+              src={logo}
+              alt="Logo Aksara Bawana"
+              className="navbar-logo"
+            />
+          ) : (
+            <span className="brand-mark">A.</span>
+          )}
           <span>AKSARA <b>BAWANA</b></span>
         </a>
 

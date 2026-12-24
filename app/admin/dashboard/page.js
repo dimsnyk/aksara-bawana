@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 
 const supabase = createClient(
@@ -11,164 +12,163 @@ const supabase = createClient(
 );
 
 const menus = [
-  { icon: "▦", title: "Dashboard", desc: "Ringkasan website", active: true },
-  { icon: "▤", title: "Berita", desc: "Kelola publikasi" },
-  { icon: "◈", title: "Profil Website", desc: "Informasi Aksara Bawana" },
-  { icon: "✳", title: "Unit Usaha", desc: "Kelola layanan" },
-  { icon: "✉", title: "Pesan Masuk", desc: "Pesan pengunjung" },
+  { icon: "▦", label: "Dashboard", href: "/admin/dashboard" },
+  { icon: "✎", label: "Kelola Berita", href: "/admin/news" },
+  { icon: "▤", label: "Konten Website", href: "/admin/content" },
+  { icon: "✉", label: "Pesan Masuk", href: "/admin/messages" },
 ];
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const [user, setUser] = useState(null);
-  const [checking, setChecking] = useState(true);
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function checkUser() {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data, error } = await supabase.auth.getUser();
 
-      if (!user) {
+      if (error || !data.user) {
         router.replace("/admin");
         return;
       }
 
-      setUser(user);
-      setChecking(false);
+      setEmail(data.user.email || "Administrator");
+      setLoading(false);
     }
 
     checkUser();
-
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === "SIGNED_OUT" || !session) {
-          router.replace("/admin");
-        }
-      }
-    );
-
-    return () => listener.subscription.unsubscribe();
   }, [router]);
 
-  async function logout() {
+  async function handleLogout() {
     await supabase.auth.signOut();
     router.replace("/admin");
   }
 
-  if (checking) {
-    return <div className="dashboard-loading">Memeriksa akses administrator...</div>;
+  if (loading) {
+    return <div className="dashboard-loading">Memuat dashboard...</div>;
   }
 
   return (
-    <main className="dashboard-layout">
+    <div className="dashboard-layout">
       <aside className="dashboard-sidebar">
-        <a href="/" className="dashboard-brand">
-          <span>A.</span>
-          <div>AKSARA <b>BAWANA</b><small>ADMINISTRATION</small></div>
-        </a>
+        <Link href="/" className="dashboard-brand">
+          <span className="dashboard-brand-mark">A.</span>
+          <span>
+            <strong>AKSARA BAWANA</strong>
+            <small>ADMIN MANAGEMENT</small>
+          </span>
+        </Link>
 
-        <div className="sidebar-label">MENU UTAMA</div>
+        <p className="dashboard-menu-label">MENU UTAMA</p>
 
-        {menus.map((menu) => (
-          <a
-            key={menu.title}
-            href={menu.title === "Dashboard" ? "/admin/dashboard" : "#"}
-            className={`dashboard-menu ${menu.active ? "active" : ""}`}
-          >
-            <span className="menu-icon">{menu.icon}</span>
-            <span>{menu.title}<small>{menu.desc}</small></span>
-          </a>
-        ))}
+        <nav className="dashboard-nav">
+          {menus.map((menu, index) => (
+            <Link
+              href={menu.href}
+              key={menu.href}
+              className={`dashboard-nav-link ${index === 0 ? "active" : ""}`}
+            >
+              <span>{menu.icon}</span>
+              {menu.label}
+              {index === 0 && <small>●</small>}
+            </Link>
+          ))}
+        </nav>
 
-        <div className="sidebar-bottom">
-          <div className="admin-profile">
-            <div className="admin-avatar">A</div>
-            <div>Administrator<small>{user?.email}</small></div>
-          </div>
-          <button onClick={logout} className="logout-button">
-            ↗ Keluar dari Dashboard
+        <div className="dashboard-sidebar-bottom">
+          <Link href="/" className="dashboard-nav-link">
+            <span>↗</span>
+            Lihat Website
+          </Link>
+          <button onClick={handleLogout} className="dashboard-logout">
+            <span>⇥</span>
+            Keluar
           </button>
         </div>
       </aside>
 
-      <section className="dashboard-main">
+      <main className="dashboard-main">
         <header className="dashboard-topbar">
           <div>
-            <span className="dashboard-breadcrumb">AKSARA BAWANA / ADMIN</span>
-            <h1>Dashboard Overview</h1>
+            <p className="dashboard-breadcrumb">ADMINISTRATION / OVERVIEW</p>
+            <h1>Dashboard</h1>
           </div>
-          <a href="/" className="view-website">Lihat Website ↗</a>
+          <div className="dashboard-user">
+            <span className="dashboard-avatar">A</span>
+            <span>
+              <strong>Administrator</strong>
+              <small>{email}</small>
+            </span>
+          </div>
         </header>
 
-        <div className="dashboard-welcome">
+        <section className="dashboard-welcome">
           <div>
-            <span>ADMINISTRATOR PANEL</span>
+            <span className="dashboard-welcome-label">AKSARA BAWANA CMS</span>
             <h2>Selamat datang kembali.</h2>
-            <p>Kelola seluruh informasi dan aktivitas Aksara Bawana dari satu tempat.</p>
+            <p>
+              Kelola informasi, berita, dan seluruh konten website
+              Aksara Bawana melalui satu ruang kerja.
+            </p>
           </div>
-          <div className="welcome-symbol">✳</div>
-        </div>
+          <span className="dashboard-welcome-decoration">A.</span>
+        </section>
 
-        <div className="dashboard-section-heading">
-          <div>
-            <span>OVERVIEW</span>
-            <h2>Ringkasan Website</h2>
+        <section className="dashboard-stat-grid">
+          <article className="dashboard-stat-card">
+            <span>Total Berita</span>
+            <strong>—</strong>
+            <small>Artikel dalam sistem</small>
+          </article>
+          <article className="dashboard-stat-card">
+            <span>Pesan Masuk</span>
+            <strong>—</strong>
+            <small>Pesan dari pengunjung</small>
+          </article>
+          <article className="dashboard-stat-card">
+            <span>Unit Usaha</span>
+            <strong>3</strong>
+            <small>Unit Aksara Bawana</small>
+          </article>
+        </section>
+
+        <section className="dashboard-panel">
+          <div className="dashboard-panel-heading">
+            <div>
+              <span className="dashboard-section-label">WORKSPACE</span>
+              <h2>Akses Pengelolaan</h2>
+            </div>
+            <span className="dashboard-panel-mark">✳</span>
           </div>
-          <span className="system-status">● Sistem aktif</span>
-        </div>
 
-        <div className="dashboard-stats">
-          <article>
-            <span>▤</span>
-            <p>Total Berita</p>
-            <h3>0</h3>
-            <small>Publikasi website</small>
-          </article>
-          <article>
-            <span>✉</span>
-            <p>Pesan Masuk</p>
-            <h3>0</h3>
-            <small>Pesan pengunjung</small>
-          </article>
-          <article>
-            <span>◈</span>
-            <p>Unit Usaha</p>
-            <h3>3</h3>
-            <small>Unit terdaftar</small>
-          </article>
-        </div>
+          <div className="dashboard-quick-links">
+            <Link href="/admin/news" className="dashboard-quick-link">
+              <span>✎</span>
+              <strong>Kelola Berita</strong>
+              <small>Tambah, edit, dan publikasikan berita.</small>
+              <b>↗</b>
+            </Link>
 
-        <div className="dashboard-section-heading quick-heading">
-          <div>
-            <span>QUICK ACCESS</span>
-            <h2>Akses Cepat</h2>
+            <Link href="/admin/content" className="dashboard-quick-link">
+              <span>▤</span>
+              <strong>Edit Konten Website</strong>
+              <small>Ubah profil, visi misi, dan informasi.</small>
+              <b>↗</b>
+            </Link>
+
+            <Link href="/admin/messages" className="dashboard-quick-link">
+              <span>✉</span>
+              <strong>Pesan Pengunjung</strong>
+              <small>Lihat pesan dan pertanyaan masuk.</small>
+              <b>↗</b>
+            </Link>
           </div>
-        </div>
-
-        <div className="quick-access">
-          <a href="#" className="quick-card">
-            <span>▤</span>
-            <h3>Kelola Berita</h3>
-            <p>Tambah dan perbarui publikasi.</p>
-            <b>↗</b>
-          </a>
-          <a href="#" className="quick-card">
-            <span>◈</span>
-            <h3>Edit Profil</h3>
-            <p>Perbarui informasi website.</p>
-            <b>↗</b>
-          </a>
-          <a href="#" className="quick-card">
-            <span>✉</span>
-            <h3>Pesan Masuk</h3>
-            <p>Lihat pesan dari pengunjung.</p>
-            <b>↗</b>
-          </a>
-        </div>
+        </section>
 
         <footer className="dashboard-footer">
-          © {new Date().getFullYear()} Aksara Bawana Administration.
+          © {new Date().getFullYear()} Aksara Bawana Management System.
         </footer>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }

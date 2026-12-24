@@ -2226,3 +2226,115 @@ a {
     font-size: 180px;
   }
 }
+
+/* ==================================
+   HERO TEXT ENTRANCE ANIMATION
+================================== */
+
+@keyframes heroTextReveal {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-content .hero-label {
+  animation: heroTextReveal 0.8s ease both;
+  animation-delay: 0.15s;
+}
+
+.hero-content h1 {
+  animation: heroTextReveal 0.9s ease both;
+  animation-delay: 0.3s;
+}
+
+.hero-content > p {
+  animation: heroTextReveal 0.9s ease both;
+  animation-delay: 0.5s;
+}
+
+.hero-content .hero-actions {
+  animation: heroTextReveal 0.9s ease both;
+  animation-delay: 0.7s;
+}
+
+.hero-content .hero-footnote {
+  animation: heroTextReveal 0.9s ease both;
+  animation-delay: 0.9s;
+}
+
+/* ==================================
+   DIRECTOR PHOTO - LARGER & CLEAN
+================================== */
+
+.hero-director {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  animation: heroTextReveal 1s ease both;
+  animation-delay: 0.6s;
+}
+
+.director-photo {
+  width: min(100%, 440px) !important;
+  height: auto !important;
+  max-height: 560px;
+  object-fit: contain !important;
+  object-position: bottom center;
+  display: block;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.director-photo-placeholder {
+  display: none !important;
+}
+
+.director-caption {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-align: center;
+  padding: 12px 0 0 !important;
+}
+
+/* ==================================
+   MOBILE ADJUSTMENT
+================================== */
+
+@media (max-width: 768px) {
+  .hero-director {
+    width: 100%;
+    margin-top: 25px;
+  }
+
+  .director-photo {
+    width: min(100%, 320px) !important;
+    max-height: 420px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-content .hero-label,
+  .hero-content h1,
+  .hero-content > p,
+  .hero-content .hero-actions,
+  .hero-content .hero-footnote,
+  .hero-director {
+    animation: none !important;
+  }
+}

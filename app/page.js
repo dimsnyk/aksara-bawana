@@ -1,5 +1,6 @@
 
 import { createClient } from "@supabase/supabase-js";
+import ScrollReveal from "./ScrollReveal";
 
 export const dynamic = "force-dynamic";
 
@@ -88,315 +89,323 @@ export default async function Home() {
     "Tiga ruang yang bergerak bersama untuk menghadirkan nilai, karya, dan perubahan.";
 
   return (
-    <main>
-      <header className="navbar">
-        <a className="brand" href="/">
-          {logo ? (
-            <img
-              src={logo}
-              alt="Logo Aksara Bawana"
-              className="navbar-logo"
-            />
-          ) : (
-            <span className="brand-mark">A.</span>
-          )}
-          <span>AKSARA <b>BAWANA</b></span>
-        </a>
-
-        <nav>
-          <a href="#beranda">Beranda</a>
-          <a href="#tentang">Tentang</a>
-          <a href="#layanan">Unit Usaha</a>
-          <a href="#berita">Berita</a>
-          <a href="#kolaborasi">Kolaborasi</a>
-        </nav>
-
-        <a href="/admin" className="login-button">
-          Login Admin <span>↗</span>
-        </a>
-      </header>
-
-      <section
-        className="hero"
-        id="beranda"
-        style={
-          heroBackground
-            ? {
-                backgroundImage: `linear-gradient(90deg, rgba(35, 8, 12, 0.94) 0%, rgba(75, 13, 22, 0.82) 55%, rgba(35, 8, 12, 0.58) 100%), url("${heroBackground}")`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }
-            : undefined
-        }
-      >
-        <div className="hero-content">
-          <div className="hero-label">
-            <span className="live-dot" />
-            CREATIVE PARTNERSHIP & COLLABORATION
-          </div>
-
-          <h1>{slogan}</h1>
-
-          <p>{description}</p>
-
-          <div className="hero-actions">
-            <a href="#layanan" className="primary-button">
-              Jelajahi Kami <span>↗</span>
-            </a>
-            <a href="#tentang" className="secondary-button">
-              Kenali Aksara Bawana
-            </a>
-          </div>
-
-          <div className="hero-footnote">
-            <span>IDEAS INTO IMPACT.</span>
-            <span>EST. AKSARA BAWANA</span>
-          </div>
-        </div>
-
-        <div className="hero-director">
-          {directorPhoto ? (
-            <img
-              src={directorPhoto}
-              alt={directorName || "Direktur Utama Aksara Bawana"}
-              className="director-photo"
-            />
-          ) : (
-            <div className="director-photo-placeholder">
-              <span>A.</span>
-              <small>LEADERSHIP</small>
-            </div>
-          )}
-
-          <div className="director-caption">
-            <span className="director-caption-label">
-              LEADERSHIP PROFILE
-            </span>
-            <h2>{directorName || "Aksara Bawana"}</h2>
-            <p>{directorTitle}</p>
-          </div>
-        </div>
-
-        <div className="hero-side-text">
-          AKSARA BAWANA — CREATIVE NETWORK
-        </div>
-      </section>
-
-      <section className="intro" id="tentang">
-        <div className="section-tag">01 / WHO WE ARE</div>
-        <div>
-          <h2>
-            Bukan sekadar kemitraan.
-            <br />
-            Kami adalah <span>ruang kemungkinan.</span>
-          </h2>
-
-          <p>{about}</p>
-
-          <a href="#kolaborasi" className="text-link">
-            Mari berkolaborasi <span>↗</span>
+    <ScrollReveal>
+      <main>
+        <header className="navbar">
+          <a className="brand" href="/">
+            {logo ? (
+              <img
+                src={logo}
+                alt="Logo Aksara Bawana"
+                className="navbar-logo"
+              />
+            ) : (
+              <span className="brand-mark">A.</span>
+            )}
+            <span>AKSARA <b>BAWANA</b></span>
           </a>
-        </div>
-      </section>
 
-      {(content.vision || content.mission) && (
-        <section className="content-values">
-          {content.vision && (
-            <article>
-              <span className="section-tag">OUR VISION</span>
-              <h2>Visi Kami</h2>
-              <p>{content.vision}</p>
-            </article>
-          )}
+          <nav>
+            <a href="#beranda">Beranda</a>
+            <a href="#tentang">Tentang</a>
+            <a href="#layanan">Unit Usaha</a>
+            <a href="#berita">Berita</a>
+            <a href="#kolaborasi">Kolaborasi</a>
+          </nav>
 
-          {content.mission && (
-            <article>
-              <span className="section-tag">OUR MISSION</span>
-              <h2>Misi Kami</h2>
-              <p>{content.mission}</p>
-            </article>
-          )}
-        </section>
-      )}
+          <a href="/admin" className="login-button">
+            Login Admin <span>↗</span>
+          </a>
+        </header>
 
-      <section className="services" id="layanan">
-        <div className="services-heading">
-          <div>
-            <div className="section-tag">02 / WHAT WE DO</div>
-            <h2>{ecosystemTitle}</h2>
-          </div>
+        <section
+          className="hero reveal"
+          id="beranda"
+          style={
+            heroBackground
+              ? {
+                  backgroundImage: `linear-gradient(90deg, rgba(35, 8, 12, 0.94) 0%, rgba(75, 13, 22, 0.82) 55%, rgba(35, 8, 12, 0.58) 100%), url("${heroBackground}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }
+              : undefined
+          }
+        >
+          <div className="hero-content">
+            <div className="hero-label">
+              <span className="live-dot" />
+              CREATIVE PARTNERSHIP & COLLABORATION
+            </div>
 
-          <p>{ecosystemDescription}</p>
-        </div>
+            <h1>{slogan}</h1>
 
-        <div className="service-grid">
-          {services.map((service) => (
-            <article className="service-card" key={service.number}>
-              <div className="card-top">
-                <span>{service.number}</span>
-                <span className="service-symbol">{service.symbol}</span>
-              </div>
-              <h3>{service.title}</h3>
-              <p>{service.description}</p>
-              <a
-                href="#kolaborasi"
-                aria-label={`Informasi ${service.title}`}
-              >
-                ↗
+            <p>{description}</p>
+
+            <div className="hero-actions">
+              <a href="#layanan" className="primary-button">
+                Jelajahi Kami <span>↗</span>
               </a>
-            </article>
-          ))}
-        </div>
-      </section>
+              <a href="#tentang" className="secondary-button">
+                Kenali Aksara Bawana
+              </a>
+            </div>
 
-      <section className="hot-news" id="berita">
-        <div className="hot-news-heading">
-          <div>
-            <div className="section-tag">03 / LATEST STORIES</div>
-            <h2>
-              AB'S <span>HOT NEWS.</span>
-            </h2>
-            <p>
-              Cerita, informasi, dan berbagai gagasan terbaru
-              dari ruang publikasi Aksara Bawana.
-            </p>
+            <div className="hero-footnote">
+              <span>IDEAS INTO IMPACT.</span>
+              <span>EST. AKSARA BAWANA</span>
+            </div>
           </div>
-          <span className="hot-news-label">THE NEWSROOM</span>
-        </div>
 
-        {news.length > 0 ? (
-          <div className="hot-news-grid">
-            {news.map((item) => (
-              <article className="hot-news-card" key={item.id}>
-                {item.cover_image ? (
-                  <div className="hot-news-image">
-                    <img src={item.cover_image} alt={item.title} />
-                  </div>
-                ) : (
-                  <div className="hot-news-placeholder">
-                    <span>A.</span>
-                    <small>AKSARA BAWANA MEDIA</small>
-                  </div>
-                )}
+          <div className="hero-director">
+            {directorPhoto ? (
+              <img
+                src={directorPhoto}
+                alt={directorName || "Direktur Utama Aksara Bawana"}
+                className="director-photo"
+              />
+            ) : (
+              <div className="director-photo-placeholder">
+                <span>A.</span>
+                <small>LEADERSHIP</small>
+              </div>
+            )}
 
-                <div className="hot-news-card-content">
-                  <div className="hot-news-meta">
-                    <span>{item.category || "Berita"}</span>
-                    <span>
-                      {formatDate(item.published_at || item.created_at)}
-                    </span>
-                  </div>
+            <div className="director-caption">
+              <span className="director-caption-label">
+                LEADERSHIP PROFILE
+              </span>
+              <h2>{directorName || "Aksara Bawana"}</h2>
+              <p>{directorTitle}</p>
+            </div>
+          </div>
 
-                  <h3>{item.title}</h3>
+          <div className="hero-side-text">
+            AKSARA BAWANA — CREATIVE NETWORK
+          </div>
+        </section>
 
-                  <p>
-                    {item.excerpt ||
-                      "Baca informasi dan cerita terbaru dari Aksara Bawana."}
-                  </p>
+        <section className="intro reveal" id="tentang">
+          <div className="section-tag">01 / WHO WE ARE</div>
+          <div>
+            <h2>
+              Bukan sekadar kemitraan.
+              <br />
+              Kami adalah <span>ruang kemungkinan.</span>
+            </h2>
 
-                  <div className="hot-news-author">
-                    {item.author || "Redaksi Aksara Bawana"}
-                  </div>
+            <p>{about}</p>
+
+            <a href="#kolaborasi" className="text-link">
+              Mari berkolaborasi <span>↗</span>
+            </a>
+          </div>
+        </section>
+
+        {(content.vision || content.mission) && (
+          <section className="content-values reveal">
+            {content.vision && (
+              <article className="reveal">
+                <span className="section-tag">OUR VISION</span>
+                <h2>Visi Kami</h2>
+                <p>{content.vision}</p>
+              </article>
+            )}
+
+            {content.mission && (
+              <article className="reveal">
+                <span className="section-tag">OUR MISSION</span>
+                <h2>Misi Kami</h2>
+                <p>{content.mission}</p>
+              </article>
+            )}
+          </section>
+        )}
+
+        <section className="services reveal" id="layanan">
+          <div className="services-heading">
+            <div>
+              <div className="section-tag">02 / WHAT WE DO</div>
+              <h2>{ecosystemTitle}</h2>
+            </div>
+
+            <p>{ecosystemDescription}</p>
+          </div>
+
+          <div className="service-grid">
+            {services.map((service) => (
+              <article
+                className="service-card reveal"
+                key={service.number}
+              >
+                <div className="card-top">
+                  <span>{service.number}</span>
+                  <span className="service-symbol">{service.symbol}</span>
                 </div>
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+                <a
+                  href="#kolaborasi"
+                  aria-label={`Informasi ${service.title}`}
+                >
+                  ↗
+                </a>
               </article>
             ))}
           </div>
-        ) : (
-          <div className="hot-news-empty">
-            <span>✳</span>
-            <h3>Stories are coming.</h3>
-            <p>
-              Berita terbaru akan segera hadir di ruang publikasi
-              Aksara Bawana.
-            </p>
-          </div>
-        )}
-      </section>
+        </section>
 
-      {content.partnership_file && (
-        <section className="partnership-document">
-          <div className="section-tag">04 / PARTNERSHIP DOCUMENT</div>
+        <section className="hot-news reveal" id="berita">
+          <div className="hot-news-heading">
+            <div>
+              <div className="section-tag">03 / LATEST STORIES</div>
+              <h2>
+                AB'S <span>HOT NEWS.</span>
+              </h2>
+              <p>
+                Cerita, informasi, dan berbagai gagasan terbaru
+                dari ruang publikasi Aksara Bawana.
+              </p>
+            </div>
+            <span className="hot-news-label">THE NEWSROOM</span>
+          </div>
+
+          {news.length > 0 ? (
+            <div className="hot-news-grid">
+              {news.map((item) => (
+                <article
+                  className="hot-news-card reveal"
+                  key={item.id}
+                >
+                  {item.cover_image ? (
+                    <div className="hot-news-image">
+                      <img src={item.cover_image} alt={item.title} />
+                    </div>
+                  ) : (
+                    <div className="hot-news-placeholder">
+                      <span>A.</span>
+                      <small>AKSARA BAWANA MEDIA</small>
+                    </div>
+                  )}
+
+                  <div className="hot-news-card-content">
+                    <div className="hot-news-meta">
+                      <span>{item.category || "Berita"}</span>
+                      <span>
+                        {formatDate(item.published_at || item.created_at)}
+                      </span>
+                    </div>
+
+                    <h3>{item.title}</h3>
+
+                    <p>
+                      {item.excerpt ||
+                        "Baca informasi dan cerita terbaru dari Aksara Bawana."}
+                    </p>
+
+                    <div className="hot-news-author">
+                      {item.author || "Redaksi Aksara Bawana"}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="hot-news-empty">
+              <span>✳</span>
+              <h3>Stories are coming.</h3>
+              <p>
+                Berita terbaru akan segera hadir di ruang publikasi
+                Aksara Bawana.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {content.partnership_file && (
+          <section className="partnership-document reveal">
+            <div className="section-tag">04 / PARTNERSHIP DOCUMENT</div>
+            <h2>
+              {content.partnership_title || "Jalin Kerja Sama Bersama Kami"}
+            </h2>
+            <p>
+              {content.partnership_description ||
+                "Unduh dokumen resmi permohonan kerja sama Aksara Bawana."}
+            </p>
+            <a
+              href={content.partnership_file}
+              target="_blank"
+              rel="noreferrer"
+              className="primary-button"
+            >
+              Unduh Surat Kerja Sama ↗
+            </a>
+          </section>
+        )}
+
+        <section className="statement reveal">
+          <div className="statement-shape">✳</div>
+          <div className="section-tag">05 / OUR BELIEF</div>
           <h2>
-            {content.partnership_title || "Jalin Kerja Sama Bersama Kami"}
+            Gagasan tidak seharusnya berhenti
+            <span> hanya menjadi gagasan.</span>
           </h2>
           <p>
-            {content.partnership_description ||
-              "Unduh dokumen resmi permohonan kerja sama Aksara Bawana."}
+            Kami percaya bahwa kolaborasi adalah awal
+            dari sesuatu yang lebih besar.
           </p>
-          <a
-            href={content.partnership_file}
-            target="_blank"
-            rel="noreferrer"
-            className="primary-button"
-          >
-            Unduh Surat Kerja Sama ↗
-          </a>
         </section>
-      )}
 
-      <section className="statement">
-        <div className="statement-shape">✳</div>
-        <div className="section-tag">05 / OUR BELIEF</div>
-        <h2>
-          Gagasan tidak seharusnya berhenti
-          <span> hanya menjadi gagasan.</span>
-        </h2>
-        <p>
-          Kami percaya bahwa kolaborasi adalah awal
-          dari sesuatu yang lebih besar.
-        </p>
-      </section>
+        <section className="contact reveal" id="kolaborasi">
+          <div className="section-tag">06 / LET'S WORK TOGETHER</div>
+          <h2>
+            Punya ide?
+            <br />
+            <span>Mari wujudkan bersama.</span>
+          </h2>
+          <p>
+            Setiap kolaborasi dimulai dari sebuah percakapan.
+            Kami siap mendengar gagasanmu.
+          </p>
 
-      <section className="contact" id="kolaborasi">
-        <div className="section-tag">06 / LET'S WORK TOGETHER</div>
-        <h2>
-          Punya ide?
-          <br />
-          <span>Mari wujudkan bersama.</span>
-        </h2>
-        <p>
-          Setiap kolaborasi dimulai dari sebuah percakapan.
-          Kami siap mendengar gagasanmu.
-        </p>
+          <a href={`mailto:${email}`} className="primary-button">
+            Hubungi Aksara Bawana <span>↗</span>
+          </a>
 
-        <a href={`mailto:${email}`} className="primary-button">
-          Hubungi Aksara Bawana <span>↗</span>
-        </a>
+          <div className="contact-details">
+            <p>Email: {email}</p>
+            {content.contact_phone && (
+              <p>WhatsApp: {content.contact_phone}</p>
+            )}
+            {content.instagram && (
+              <p>Instagram: {content.instagram}</p>
+            )}
+            {content.tiktok && (
+              <p>TikTok: {content.tiktok}</p>
+            )}
+          </div>
+        </section>
 
-        <div className="contact-details">
-          <p>Email: {email}</p>
-          {content.contact_phone && (
-            <p>WhatsApp: {content.contact_phone}</p>
-          )}
-          {content.instagram && (
-            <p>Instagram: {content.instagram}</p>
-          )}
-          {content.tiktok && (
-            <p>TikTok: {content.tiktok}</p>
-          )}
-        </div>
-      </section>
+        <footer className="footer reveal">
+          <a className="brand footer-brand" href="/">
+            {logo ? (
+              <img
+                src={logo}
+                alt="Logo Aksara Bawana"
+                className="navbar-logo"
+              />
+            ) : (
+              <span className="brand-mark">A.</span>
+            )}
+            <span>AKSARA <b>BAWANA</b></span>
+          </a>
 
-      <footer className="footer">
-        <a className="brand footer-brand" href="/">
-          {logo ? (
-            <img
-              src={logo}
-              alt="Logo Aksara Bawana"
-              className="navbar-logo"
-            />
-          ) : (
-            <span className="brand-mark">A.</span>
-          )}
-          <span>AKSARA <b>BAWANA</b></span>
-        </a>
+          <p>
+            Ideas into impact. © {new Date().getFullYear()} Aksara Bawana.
+          </p>
 
-        <p>
-          Ideas into impact. © {new Date().getFullYear()} Aksara Bawana.
-        </p>
-
-        <a href="#beranda">Kembali ke atas ↑</a>
-      </footer>
-    </main>
+          <a href="#beranda">Kembali ke atas ↑</a>
+        </footer>
+      </main>
+    </ScrollReveal>
   );
 }

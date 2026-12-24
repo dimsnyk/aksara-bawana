@@ -1,26 +1,79 @@
 
+import { createClient } from "@supabase/supabase-js";
+
+export const dynamic = "force-dynamic";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+);
+
 const services = [
   {
     number: "01",
     title: "Aksara Bawana Media",
-    description: "Publikasi berita, jurnalistik, dokumentasi, dan ruang informasi untuk setiap gagasan.",
+    description:
+      "Publikasi berita, jurnalistik, dokumentasi, dan ruang informasi untuk setiap gagasan.",
     symbol: "✳",
   },
   {
     number: "02",
     title: "Aksara Bawana Edu",
-    description: "Mengembangkan pendidikan, literasi, kreativitas, dan ruang belajar yang inspiratif.",
+    description:
+      "Mengembangkan pendidikan, literasi, kreativitas, dan ruang belajar yang inspiratif.",
     symbol: "✦",
   },
   {
     number: "03",
     title: "Aksara Bawana Kreatif",
-    description: "Menghadirkan layanan kreatif dan kolaborasi untuk kebutuhan komunikasi.",
+    description:
+      "Menghadirkan layanan kreatif dan kolaborasi untuk kebutuhan komunikasi.",
     symbol: "◈",
   },
 ];
 
-export default function Home() {
+function formatDate(value) {
+  if (!value) return "";
+
+  return new Date(value).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+export default async function Home() {
+  const [{ data: contentData }, { data: newsData }] = await Promise.all([
+    supabase
+      .from("site_content")
+      .select("content")
+      .limit(1)
+      .maybeSingle(),
+
+    supabase
+      .from("news")
+      .select(
+        "id, title, slug, excerpt, category, cover_image, author, published_at, created_at"
+      )
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(6),
+  ]);
+
+  const content = contentData?.content || {};
+  const news = newsData || [];
+
+  const slogan = content.slogan || "Setiap Gagasan Punya Ruang.";
+  const description =
+    content.description ||
+    "Kami merangkai ide, menghadirkan cerita, dan membangun kolaborasi melalui media, pendidikan, serta kreativitas.";
+
+  const about =
+    content.about ||
+    "Aksara Bawana merupakan kemitraan yang menaungi unit usaha di bidang media, pendidikan, dan layanan kreatif. Kami membuka ruang bagi kolaborasi untuk tumbuh menjadi karya dan memberikan dampak yang lebih luas.";
+
+  const email = content.contact_email || "aksarabawana@gmail.com";
+
   return (
     <main>
       <header className="navbar">
@@ -33,6 +86,7 @@ export default function Home() {
           <a href="#beranda">Beranda</a>
           <a href="#tentang">Tentang</a>
           <a href="#layanan">Unit Usaha</a>
+          <a href="#berita">Berita</a>
           <a href="#kolaborasi">Kolaborasi</a>
         </nav>
 
@@ -48,17 +102,9 @@ export default function Home() {
             CREATIVE PARTNERSHIP & COLLABORATION
           </div>
 
-          <h1>
-            Setiap Gagasan
-            <br />
-            Punya <span>Ruang.</span>
-          </h1>
+          <h1>{slogan}</h1>
 
-          <p>
-            Kami merangkai ide, menghadirkan cerita, dan
-            membangun kolaborasi melalui media, pendidikan,
-            serta kreativitas.
-          </p>
+          <p>{description}</p>
 
           <div className="hero-actions">
             <a href="#layanan" className="primary-button">
@@ -81,12 +127,18 @@ export default function Home() {
           <div className="art-square">
             <span>A</span>
           </div>
-          <div className="art-sticker">CREATE<br />CONNECT<br />GROW.</div>
-          <div className="art-caption">RUANG KOLABORASI<br />TANPA BATAS</div>
+          <div className="art-sticker">
+            CREATE<br />CONNECT<br />GROW.
+          </div>
+          <div className="art-caption">
+            RUANG KOLABORASI<br />TANPA BATAS
+          </div>
           <div className="art-star">✳</div>
         </div>
 
-        <div className="hero-side-text">AKSARA BAWANA — CREATIVE NETWORK</div>
+        <div className="hero-side-text">
+          AKSARA BAWANA — CREATIVE NETWORK
+        </div>
       </section>
 
       <section className="intro" id="tentang">
@@ -97,28 +149,49 @@ export default function Home() {
             <br />
             Kami adalah <span>ruang kemungkinan.</span>
           </h2>
-          <p>
-            Aksara Bawana merupakan kemitraan yang menaungi
-            unit usaha di bidang media, pendidikan, dan
-            layanan kreatif. Kami membuka ruang bagi
-            kolaborasi untuk tumbuh menjadi karya dan
-            memberikan dampak yang lebih luas.
-          </p>
+
+          <p>{about}</p>
+
           <a href="#kolaborasi" className="text-link">
             Mari berkolaborasi <span>↗</span>
           </a>
         </div>
       </section>
 
+      {(content.vision || content.mission) && (
+        <section className="content-values">
+          {content.vision && (
+            <article>
+              <span className="section-tag">OUR VISION</span>
+              <h2>Visi Kami</h2>
+              <p>{content.vision}</p>
+            </article>
+          )}
+
+          {content.mission && (
+            <article>
+              <span className="section-tag">OUR MISSION</span>
+              <h2>Misi Kami</h2>
+              <p>{content.mission}</p>
+            </article>
+          )}
+        </section>
+      )}
+
       <section className="services" id="layanan">
         <div className="services-heading">
           <div>
             <div className="section-tag">02 / WHAT WE DO</div>
-            <h2>Satu ekosistem.<br /><span>Banyak kemungkinan.</span></h2>
+            <h2>
+              Satu ekosistem.
+              <br />
+              <span>Banyak kemungkinan.</span>
+            </h2>
           </div>
+
           <p>
-            Tiga ruang yang bergerak bersama untuk
-            menghadirkan nilai, karya, dan perubahan.
+            Tiga ruang yang bergerak bersama untuk menghadirkan
+            nilai, karya, dan perubahan.
           </p>
         </div>
 
@@ -131,7 +204,10 @@ export default function Home() {
               </div>
               <h3>{service.title}</h3>
               <p>{service.description}</p>
-              <a href="#kolaborasi" aria-label={`Informasi ${service.title}`}>
+              <a
+                href="#kolaborasi"
+                aria-label={`Informasi ${service.title}`}
+              >
                 ↗
               </a>
             </article>
@@ -139,9 +215,76 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="hot-news" id="berita">
+        <div className="hot-news-heading">
+          <div>
+            <div className="section-tag">03 / LATEST STORIES</div>
+            <h2>
+              AB'S <span>HOT NEWS.</span>
+            </h2>
+            <p>
+              Cerita, informasi, dan berbagai gagasan terbaru
+              dari ruang publikasi Aksara Bawana.
+            </p>
+          </div>
+          <span className="hot-news-label">THE NEWSROOM</span>
+        </div>
+
+        {news.length > 0 ? (
+          <div className="hot-news-grid">
+            {news.map((item) => (
+              <article className="hot-news-card" key={item.id}>
+                {item.cover_image ? (
+                  <div className="hot-news-image">
+                    <img
+                      src={item.cover_image}
+                      alt={item.title}
+                    />
+                  </div>
+                ) : (
+                  <div className="hot-news-placeholder">
+                    <span>A.</span>
+                    <small>AKSARA BAWANA MEDIA</small>
+                  </div>
+                )}
+
+                <div className="hot-news-card-content">
+                  <div className="hot-news-meta">
+                    <span>{item.category || "Berita"}</span>
+                    <span>
+                      {formatDate(item.published_at || item.created_at)}
+                    </span>
+                  </div>
+
+                  <h3>{item.title}</h3>
+
+                  <p>
+                    {item.excerpt ||
+                      "Baca informasi dan cerita terbaru dari Aksara Bawana."}
+                  </p>
+
+                  <div className="hot-news-author">
+                    {item.author || "Redaksi Aksara Bawana"}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="hot-news-empty">
+            <span>✳</span>
+            <h3>Stories are coming.</h3>
+            <p>
+              Berita terbaru akan segera hadir di ruang publikasi
+              Aksara Bawana.
+            </p>
+          </div>
+        )}
+      </section>
+
       <section className="statement">
         <div className="statement-shape">✳</div>
-        <div className="section-tag">03 / OUR BELIEF</div>
+        <div className="section-tag">04 / OUR BELIEF</div>
         <h2>
           Gagasan tidak seharusnya berhenti
           <span> hanya menjadi gagasan.</span>
@@ -153,7 +296,7 @@ export default function Home() {
       </section>
 
       <section className="contact" id="kolaborasi">
-        <div className="section-tag">04 / LET'S WORK TOGETHER</div>
+        <div className="section-tag">05 / LET'S WORK TOGETHER</div>
         <h2>
           Punya ide?
           <br />
@@ -163,12 +306,26 @@ export default function Home() {
           Setiap kolaborasi dimulai dari sebuah percakapan.
           Kami siap mendengar gagasanmu.
         </p>
+
         <a
-          href="mailto:aksarabawana@gmail.com"
+          href={`mailto:${email}`}
           className="primary-button"
         >
           Hubungi Aksara Bawana <span>↗</span>
         </a>
+
+        <div className="contact-details">
+          <p>Email: {email}</p>
+          {content.contact_phone && (
+            <p>WhatsApp: {content.contact_phone}</p>
+          )}
+          {content.instagram && (
+            <p>Instagram: {content.instagram}</p>
+          )}
+          {content.tiktok && (
+            <p>TikTok: {content.tiktok}</p>
+          )}
+        </div>
       </section>
 
       <footer className="footer">
@@ -176,7 +333,11 @@ export default function Home() {
           <span className="brand-mark">A.</span>
           <span>AKSARA <b>BAWANA</b></span>
         </a>
-        <p>Ideas into impact. © {new Date().getFullYear()} Aksara Bawana.</p>
+
+        <p>
+          Ideas into impact. © {new Date().getFullYear()} Aksara Bawana.
+        </p>
+
         <a href="#beranda">Kembali ke atas ↑</a>
       </footer>
     </main>

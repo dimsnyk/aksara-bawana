@@ -1,5 +1,6 @@
 
 import "./globals.css";
+import CustomerServiceWidget from "./CustomerServiceWidget";
 
 const siteUrl = "https://aksara-bawana.vercel.app";
 
@@ -82,7 +83,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="id">
-      <body>{children}</body>
+      <body>
+        {children}
+        <CustomerServiceWidget />
+      </body>
     </html>
   );
 }

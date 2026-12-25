@@ -11,6 +11,39 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
+const initialUnits = [
+  {
+    id: "media",
+    number: "01",
+    title: "Aksara Bawana Media",
+    description:
+      "Publikasi berita, jurnalistik, dokumentasi, dan ruang informasi untuk setiap gagasan.",
+    detail: "",
+    cover: "",
+    gallery: [],
+  },
+  {
+    id: "edu",
+    number: "02",
+    title: "Aksara Bawana Edu",
+    description:
+      "Mengembangkan pendidikan, literasi, kreativitas, dan ruang belajar yang inspiratif.",
+    detail: "",
+    cover: "",
+    gallery: [],
+  },
+  {
+    id: "kreatif",
+    number: "03",
+    title: "Aksara Bawana Kreatif",
+    description:
+      "Menghadirkan layanan kreatif dan kolaborasi untuk kebutuhan komunikasi.",
+    detail: "",
+    cover: "",
+    gallery: [],
+  },
+];
+
 const initialContent = {
   slogan: "Setiap Gagasan Punya Ruang.",
   description: "",
@@ -28,6 +61,7 @@ const initialContent = {
   hero_background: "",
   ecosystem_title: "Satu Ekosistem, Banyak Kemungkinan",
   ecosystem_description: "",
+  business_units: initialUnits,
   partnership_title: "Jalin Kerja Sama Bersama Kami",
   partnership_description: "",
   partnership_file: "",
@@ -37,6 +71,7 @@ const BUCKET = "aksara-bawana-assets";
 
 export default function ContentManagement() {
   const router = useRouter();
+
   const [content, setContent] = useState(initialContent);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -62,7 +97,15 @@ export default function ContentManagement() {
       if (error) {
         setError("Gagal memuat konten: " + error.message);
       } else if (data?.content) {
-        setContent({ ...initialContent, ...data.content });
+        setContent({
+          ...initialContent,
+          ...data.content,
+          business_units:
+            Array.isArray(data.content.business_units) &&
+            data.content.business_units.length
+              ? data.content.business_units
+              : initialUnits,
+        });
       }
 
       setLoading(false);
@@ -76,6 +119,59 @@ export default function ContentManagement() {
       ...previous,
       [field]: value,
     }));
+  }
+
+  function updateUnit(index, field, value) {
+    setContent((previous) => {
+      const units = [...(previous.business_units || initialUnits)];
+
+      units[index] = {
+        ...units[index],
+        [field]: value,
+      };
+
+      return {
+        ...previous,
+        business_units: units,
+      };
+    });
+  }
+
+  async function uploadImage(file, folder) {
+    if (!file) return null;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      throw new Error("Gambar harus berformat JPG, PNG, atau WEBP.");
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      throw new Error("Ukuran gambar maksimal 10 MB.");
+    }
+
+    const extension = file.name.split(".").pop().toLowerCase();
+    const path = `${folder}/${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2)}.${extension}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET)
+      .upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type,
+      });
+
+    if (uploadError) {
+      throw new Error(uploadError.message);
+    }
+
+    const { data } = supabase.storage
+      .from(BUCKET)
+      .getPublicUrl(path);
+
+    return data.publicUrl;
   }
 
   async function uploadFile(field, file) {
@@ -104,32 +200,159 @@ export default function ContentManagement() {
     setError("");
     setMessage("");
 
-    const extension = file.name.split(".").pop().toLowerCase();
-    const path = `${field}/${Date.now()}-${Math.random()
-      .toString(36)
-      .slice(2)}.${extension}`;
+    try {
+      if (isDocument) {
+        const extension = file.name.split(".").pop().toLowerCase();
+        const path = `${field}/${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2)}.${extension}`;
 
-    const { error: uploadError } = await supabase.storage
-      .from(BUCKET)
-      .upload(path, file, {
-        cacheControl: "3600",
-        upsert: false,
-        contentType: file.type,
+        const { error: uploadError } = await supabase.storage
+          .from(BUCKET)
+          .upload(path, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type,
+          });
+
+        if (uploadError) throw new Error(uploadError.message);
+
+        const { data } = supabase.storage
+          .from(BUCKET)
+          .getPublicUrl(path);
+
+        updateField(field, data.publicUrl);
+      } else {
+        const url = await uploadImage(file, field);
+        updateField(field, url);
+      }
+
+      setMessage(
+        "File berhasil diunggah. Klik Simpan Perubahan untuk menyimpan."
+      );
+    } catch (err) {
+      setError("Upload gagal: " + err.message);
+    } finally {
+      setUploading("");
+    }
+  }
+
+  async function uploadUnitCover(index, file) {
+    if (!file) return;
+
+    const unit = content.business_units[index];
+
+    setUploading(`cover-${unit.id}`);
+    setError("");
+    setMessage("");
+
+    try {
+      const url = await uploadImage(
+        file,
+        `business-units/${unit.id}/cover`
+      );
+
+      updateUnit(index, "cover", url);
+      setMessage(
+        `Foto utama ${unit.title} berhasil diunggah. Klik Simpan Perubahan.`
+      );
+    } catch (err) {
+      setError("Upload foto gagal: " + err.message);
+    } finally {
+      setUploading("");
+    }
+  }
+
+  async function uploadUnitGallery(index, files) {
+    if (!files?.length) return;
+
+    const unit = content.business_units[index];
+    const selectedFiles = Array.from(files);
+
+    setUploading(`gallery-${unit.id}`);
+    setError("");
+    setMessage("");
+
+    try {
+      const uploadedUrls = [];
+
+      for (const file of selectedFiles) {
+        const url = await uploadImage(
+          file,
+          `business-units/${unit.id}/gallery`
+        );
+
+        uploadedUrls.push({
+          url,
+          caption: "",
+        });
+      }
+
+      setContent((previous) => {
+        const units = [...previous.business_units];
+
+        units[index] = {
+          ...units[index],
+          gallery: [
+            ...(units[index].gallery || []),
+            ...uploadedUrls,
+          ],
+        };
+
+        return {
+          ...previous,
+          business_units: units,
+        };
       });
 
-    if (uploadError) {
-      setError("Upload gagal: " + uploadError.message);
+      setMessage(
+        `${uploadedUrls.length} foto galeri ${unit.title} berhasil diunggah. Klik Simpan Perubahan.`
+      );
+    } catch (err) {
+      setError("Upload galeri gagal: " + err.message);
+    } finally {
       setUploading("");
-      return;
     }
+  }
 
-    const { data } = supabase.storage
-      .from(BUCKET)
-      .getPublicUrl(path);
+  function updateGalleryCaption(unitIndex, photoIndex, caption) {
+    setContent((previous) => {
+      const units = [...previous.business_units];
+      const gallery = [...(units[unitIndex].gallery || [])];
 
-    updateField(field, data.publicUrl);
-    setMessage("File berhasil diunggah. Klik Simpan Perubahan untuk menyimpan.");
-    setUploading("");
+      gallery[photoIndex] = {
+        ...gallery[photoIndex],
+        caption,
+      };
+
+      units[unitIndex] = {
+        ...units[unitIndex],
+        gallery,
+      };
+
+      return {
+        ...previous,
+        business_units: units,
+      };
+    });
+  }
+
+  function removeGalleryPhoto(unitIndex, photoIndex) {
+    setContent((previous) => {
+      const units = [...previous.business_units];
+
+      units[unitIndex] = {
+        ...units[unitIndex],
+        gallery: units[unitIndex].gallery.filter(
+          (_, index) => index !== photoIndex
+        ),
+      };
+
+      return {
+        ...previous,
+        business_units: units,
+      };
+    });
   }
 
   async function handleSave(e) {
@@ -218,7 +441,9 @@ export default function ContentManagement() {
         <nav className="dashboard-nav">
           <Link href="/admin/dashboard">◈ Dashboard</Link>
           <Link href="/admin/news">▤ Kelola Berita</Link>
-          <Link href="/admin/content" className="active">✳ Konten Website</Link>
+          <Link href="/admin/content" className="active">
+            ✳ Konten Website
+          </Link>
           <Link href="/admin/messages">✉ Pesan Masuk</Link>
         </nav>
 
@@ -393,8 +618,157 @@ export default function ContentManagement() {
             </label>
           </div>
 
+          {/* PENGELOLAAN TIGA UNIT USAHA */}
           <div className="content-section-heading">
             <span>05</span>
+            <div>
+              <h2>What We Do — Unit Usaha</h2>
+              <p>
+                Atur nama, deskripsi, penjelasan, foto utama, dan galeri
+                kegiatan setiap unit usaha.
+              </p>
+            </div>
+          </div>
+
+          <div className="business-unit-admin-list">
+            {(content.business_units || initialUnits).map((unit, index) => (
+              <div className="business-unit-admin-card" key={unit.id}>
+                <div className="business-unit-admin-heading">
+                  <span>{unit.number || `0${index + 1}`}</span>
+                  <div>
+                    <h3>{unit.title}</h3>
+                    <p>Pengaturan unit usaha</p>
+                  </div>
+                </div>
+
+                <div className="news-form">
+                  <label>
+                    Nama Unit Usaha
+                    <input
+                      value={unit.title || ""}
+                      onChange={(e) =>
+                        updateUnit(index, "title", e.target.value)
+                      }
+                      placeholder="Nama unit usaha"
+                    />
+                  </label>
+
+                  <label>
+                    Deskripsi Singkat
+                    <textarea
+                      rows={3}
+                      value={unit.description || ""}
+                      onChange={(e) =>
+                        updateUnit(index, "description", e.target.value)
+                      }
+                      placeholder="Deskripsi yang tampil pada kartu What We Do..."
+                    />
+                  </label>
+
+                  <label>
+                    Penjelasan Lengkap
+                    <textarea
+                      rows={6}
+                      value={unit.detail || ""}
+                      onChange={(e) =>
+                        updateUnit(index, "detail", e.target.value)
+                      }
+                      placeholder="Jelaskan profil unit, layanan, kegiatan, dan keunggulannya..."
+                    />
+                  </label>
+
+                  <div className="content-upload-field">
+                    <label>Foto Utama Unit</label>
+                    <p>
+                      Foto utama yang akan digunakan pada tampilan detail
+                      unit usaha. Format JPG, PNG, atau WEBP. Maksimal 10 MB.
+                    </p>
+
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={(e) =>
+                        uploadUnitCover(index, e.target.files?.[0])
+                      }
+                    />
+
+                    {uploading === `cover-${unit.id}` && (
+                      <small>Mengunggah foto utama...</small>
+                    )}
+
+                    {unit.cover && (
+                      <div className="business-unit-cover-preview">
+                        <img src={unit.cover} alt={unit.title} />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="content-upload-field">
+                    <label>Galeri Foto Kegiatan</label>
+                    <p>
+                      Unggah beberapa foto sekaligus. Foto-foto ini akan
+                      menjadi dokumentasi kegiatan unit usaha.
+                    </p>
+
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      multiple
+                      onChange={(e) => {
+                        uploadUnitGallery(index, e.target.files);
+                        e.target.value = "";
+                      }}
+                    />
+
+                    {uploading === `gallery-${unit.id}` && (
+                      <small>Mengunggah foto galeri...</small>
+                    )}
+
+                    {unit.gallery?.length > 0 && (
+                      <div className="business-unit-gallery-admin">
+                        {unit.gallery.map((photo, photoIndex) => (
+                          <div
+                            className="business-gallery-admin-item"
+                            key={`${photo.url}-${photoIndex}`}
+                          >
+                            <img
+                              src={photo.url}
+                              alt={`Galeri ${unit.title} ${photoIndex + 1}`}
+                            />
+
+                            <input
+                              value={photo.caption || ""}
+                              onChange={(e) =>
+                                updateGalleryCaption(
+                                  index,
+                                  photoIndex,
+                                  e.target.value
+                                )
+                              }
+                              placeholder="Keterangan foto (opsional)"
+                            />
+
+                            <button
+                              type="button"
+                              className="business-gallery-remove"
+                              onClick={() =>
+                                removeGalleryPhoto(index, photoIndex)
+                              }
+                            >
+                              Hapus dari galeri
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="content-section-heading">
+            <span>06</span>
             <div>
               <h2>Surat Permohonan Kerja Sama</h2>
               <p>Unggah dokumen resmi agar dapat diakses pengunjung.</p>
@@ -431,7 +805,7 @@ export default function ContentManagement() {
           </div>
 
           <div className="content-section-heading">
-            <span>06</span>
+            <span>07</span>
             <div>
               <h2>Informasi Kontak</h2>
               <p>Saluran komunikasi resmi Aksara Bawana.</p>

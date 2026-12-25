@@ -5,32 +5,47 @@ import { randomUUID } from "crypto";
 
 export const runtime = "nodejs";
 
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_SECRET_KEY,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  }
-);
-
 export async function POST(request) {
   try {
-    if (
-      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      !(
-        process.env.SUPABASE_SERVICE_ROLE_KEY ||
-        process.env.SUPABASE_SECRET_KEY
-      )
-    ) {
+    const body = await request.json();
+
+    const full_name = String(body.full_name || "").trim();
+    const nik = String(body.nik || "").trim();
+    const education = String(body.education || "").trim();
+    const domicile = String(body.domicile || "").trim();
+
+    if (!full_name || !nik || !education || !domicile) {
+      return NextResponse.json(
+        { error: "Lengkapi seluruh data wajib terlebih dahulu." },
+        { status: 400 }
+      );
+    }
+
+    if (!/^\d{16}$/.test(nik)) {
+      return NextResponse.json(
+        { error: "NIK harus terdiri dari 16 angka." },
+        { status: 400 }
+      );
+    }
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey =
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_SECRET_KEY;
+
+    if (!supabaseUrl || !serviceKey) {
       return NextResponse.json(
         { error: "Konfigurasi server belum lengkap." },
         { status: 500 }
       );
     }
+
+    const supabaseAdmin = createClient(supabaseUrl, serviceKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    });
 
     const path = `applications/${randomUUID()}.pdf`;
 

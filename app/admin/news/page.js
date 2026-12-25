@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
@@ -11,7 +11,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
-const emptyForm = {
+const initialForm = {
   title: "",
   excerpt: "",
   category: "Pendidikan",
@@ -21,30 +21,44 @@ const emptyForm = {
   status: "draft",
 };
 
-function makeSlug(value) {
+function createSlug(value) {
   return value
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
 }
 
-export default function NewsManagement() {
+function formatDate(value) {
+  if (!value) return "-";
+
+  return new Date(value).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+export default function AdminNews() {
   const router = useRouter();
+
   const [news, setNews] = useState([]);
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
     async function initialize() {
-      const { data: auth } = await supabase.auth.getUser();
+      const { data, error } = await supabase.auth.getUser();
 
-      if (!auth.user) {
+      if (error || !data.user) {
         router.replace("/admin");
         return;
       }
@@ -65,24 +79,48 @@ export default function NewsManagement() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      setError(error.message);
-    } else {
-      setNews(data || []);
+      setError("Gagal mengambil data berita: " + error.message);
+      setLoading(false);
+      return;
     }
 
+    setNews(data || []);
     setLoading(false);
   }
 
+  const filteredNews = useMemo(() => {
+    return news.filter((item) => {
+      const keyword = search.toLowerCase();
+
+      const matchesSearch =
+        (item.title || "").toLowerCase().includes(keyword) ||
+        (item.category || "").toLowerCase().includes(keyword) ||
+        (item.author || "").toLowerCase().includes(keyword);
+
+      const matchesFilter =
+        filter === "all" || item.status === filter;
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [news, search, filter]);
+
+  const publishedCount = news.filter(
+    (item) => item.status === "published"
+  ).length;
+
+  const draftCount = news.filter(
+    (item) => item.status === "draft"
+  ).length;
+
   function openNewForm() {
+    setForm(initialForm);
     setEditingId(null);
-    setForm(emptyForm);
-    setMessage("");
     setError("");
+    setNotice("");
     setShowForm(true);
   }
 
   function openEditForm(item) {
-    setEditingId(item.id);
     setForm({
       title: item.title || "",
       excerpt: item.excerpt || "",
@@ -92,24 +130,45 @@ export default function NewsManagement() {
       body: item.body || "",
       status: item.status || "draft",
     });
-    setMessage("");
+
+    setEditingId(item.id);
     setError("");
+    setNotice("");
     setShowForm(true);
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function updateField(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  function closeForm() {
+    setShowForm(false);
+    setEditingId(null);
+    setForm(initialForm);
+    setError("");
+  }
+
+  function updateField(field, value) {
+    setForm((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
   }
 
   async function handleSave(e) {
     e.preventDefault();
+
     setSaving(true);
     setError("");
-    setMessage("");
+    setNotice("");
 
     const payload = {
-      ...form,
-      slug: makeSlug(form.title),
+      title: form.title.trim(),
+      excerpt: form.excerpt.trim(),
+      category: form.category.trim(),
+      author: form.author.trim(),
+      cover_image: form.cover_image.trim(),
+      body: form.body.trim(),
+      status: form.status,
+      slug: createSlug(form.title),
       published_at:
         form.status === "published"
           ? new Date().toISOString()
@@ -117,29 +176,44 @@ export default function NewsManagement() {
     };
 
     const result = editingId
-      ? await supabase.from("news").update(payload).eq("id", editingId)
-      : await supabase.from("news").insert(payload);
+      ? await supabase
+          .from("news")
+          .update(payload)
+          .eq("id", editingId)
+      : await supabase
+          .from("news")
+          .insert([payload]);
 
     if (result.error) {
-      setError(result.error.message);
+      setError("Gagal menyimpan berita: " + result.error.message);
       setSaving(false);
       return;
     }
 
-    setMessage(editingId ? "Berita berhasil diperbarui." : "Berita berhasil ditambahkan.");
+    await loadNews();
+
     setSaving(false);
     setShowForm(false);
-    setForm(emptyForm);
     setEditingId(null);
-    await loadNews();
+    setForm(initialForm);
+    setNotice(
+      editingId
+        ? "Berita berhasil diperbarui."
+        : "Berita berhasil ditambahkan."
+    );
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function handleDelete(id) {
     const confirmed = window.confirm(
-      "Yakin ingin menghapus berita ini?"
+      "Yakin ingin menghapus berita ini? Tindakan ini tidak dapat dibatalkan."
     );
 
     if (!confirmed) return;
+
+    setError("");
+    setNotice("");
 
     const { error } = await supabase
       .from("news")
@@ -147,12 +221,15 @@ export default function NewsManagement() {
       .eq("id", id);
 
     if (error) {
-      setError(error.message);
+      setError("Gagal menghapus berita: " + error.message);
       return;
     }
 
-    setMessage("Berita berhasil dihapus.");
-    await loadNews();
+    setNews((previous) =>
+      previous.filter((item) => item.id !== id)
+    );
+
+    setNotice("Berita berhasil dihapus.");
   }
 
   return (
@@ -160,33 +237,47 @@ export default function NewsManagement() {
       <aside className="dashboard-sidebar">
         <Link href="/" className="dashboard-brand">
           <span className="dashboard-brand-mark">A.</span>
-          <span>
+          <span className="dashboard-brand-text">
             <strong>AKSARA BAWANA</strong>
-            <small>ADMIN MANAGEMENT</small>
+            <small>CONTENT MANAGEMENT</small>
           </span>
         </Link>
 
-        <p className="dashboard-menu-label">MENU UTAMA</p>
+        <div className="dashboard-sidebar-divider"></div>
+
+        <p className="dashboard-menu-label">WORKSPACE</p>
 
         <nav className="dashboard-nav">
           <Link href="/admin/dashboard" className="dashboard-nav-link">
-            <span>▦</span> Dashboard
+            <span className="dashboard-nav-icon">⌂</span>
+            <span>Dashboard</span>
           </Link>
+
           <Link href="/admin/news" className="dashboard-nav-link active">
-            <span>✎</span> Kelola Berita
+            <span className="dashboard-nav-icon">▤</span>
+            <span>Kelola Berita</span>
+            <span className="dashboard-active-indicator"></span>
           </Link>
+
           <Link href="/admin/content" className="dashboard-nav-link">
-            <span>▤</span> Konten Website
+            <span className="dashboard-nav-icon">◫</span>
+            <span>Konten Website</span>
           </Link>
+
           <Link href="/admin/messages" className="dashboard-nav-link">
-            <span>✉</span> Pesan Masuk
+            <span className="dashboard-nav-icon">✉</span>
+            <span>Pesan Masuk</span>
           </Link>
         </nav>
 
         <div className="dashboard-sidebar-bottom">
+          <p className="dashboard-menu-label">LAINNYA</p>
+
           <Link href="/" className="dashboard-nav-link">
-            <span>↗</span> Lihat Website
+            <span className="dashboard-nav-icon">↗</span>
+            <span>Lihat Website</span>
           </Link>
+
           <button
             className="dashboard-logout"
             onClick={async () => {
@@ -194,215 +285,380 @@ export default function NewsManagement() {
               router.replace("/admin");
             }}
           >
-            <span>⇥</span> Keluar
+            <span className="dashboard-nav-icon">⇥</span>
+            <span>Keluar dari Admin</span>
           </button>
+
+          <div className="dashboard-sidebar-version">
+            <span className="dashboard-status-dot"></span>
+            Sistem Admin Aktif
+          </div>
         </div>
       </aside>
 
       <main className="dashboard-main">
         <header className="dashboard-topbar">
           <div>
-            <p className="dashboard-breadcrumb">
-              ADMINISTRATION / NEWS
-            </p>
+            <span className="dashboard-breadcrumb">
+              AKSARA BAWANA / CONTENT
+            </span>
             <h1>Kelola Berita</h1>
           </div>
 
-          <button
-            className="news-add-button"
-            onClick={openNewForm}
-          >
-            + Tulis Berita
-          </button>
+          <Link href="/" className="news-public-link">
+            ↗ Lihat Website
+          </Link>
         </header>
 
-        <section className="news-intro">
-          <span className="dashboard-section-label">AB'S HOT NEWS</span>
-          <h2>Ruang Redaksi Digital.</h2>
-          <p>
-            Kelola artikel, informasi, dan publikasi Aksara Bawana
-            dari satu tempat.
-          </p>
-        </section>
-
-        {message && <div className="news-success">{message}</div>}
-        {error && <div className="news-error">{error}</div>}
-
-        {showForm && (
-          <section className="news-form-panel">
-            <div className="dashboard-panel-heading">
-              <div>
-                <span className="dashboard-section-label">
-                  EDITORIAL WORKSPACE
-                </span>
-                <h2>{editingId ? "Edit Berita" : "Tulis Berita Baru"}</h2>
-              </div>
-              <button
-                className="news-close-button"
-                onClick={() => setShowForm(false)}
-                type="button"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form className="news-form" onSubmit={handleSave}>
-              <label>Judul Berita</label>
-              <input
-                name="title"
-                value={form.title}
-                onChange={updateField}
-                placeholder="Masukkan judul berita..."
-                required
-              />
-
-              <label>Ringkasan Berita</label>
-              <textarea
-                name="excerpt"
-                value={form.excerpt}
-                onChange={updateField}
-                placeholder="Tulis ringkasan singkat..."
-                rows="3"
-              />
-
-              <div className="news-form-grid">
-                <div>
-                  <label>Kategori</label>
-                  <input
-                    name="category"
-                    value={form.category}
-                    onChange={updateField}
-                    placeholder="Pendidikan"
-                  />
-                </div>
-                <div>
-                  <label>Penulis</label>
-                  <input
-                    name="author"
-                    value={form.author}
-                    onChange={updateField}
-                    placeholder="Nama penulis"
-                  />
-                </div>
-              </div>
-
-              <label>URL Gambar Sampul</label>
-              <input
-                name="cover_image"
-                value={form.cover_image}
-                onChange={updateField}
-                placeholder="https://..."
-              />
-
-              <label>Isi Berita</label>
-              <textarea
-                name="body"
-                value={form.body}
-                onChange={updateField}
-                placeholder="Tuliskan isi berita lengkap di sini..."
-                rows="10"
-                required
-              />
-
-              <label>Status Publikasi</label>
-              <select
-                name="status"
-                value={form.status}
-                onChange={updateField}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Publikasikan</option>
-              </select>
-
-              <div className="news-form-actions">
-                <button
-                  type="button"
-                  className="news-cancel-button"
-                  onClick={() => setShowForm(false)}
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="news-save-button"
-                  disabled={saving}
-                >
-                  {saving ? "Menyimpan..." : "Simpan Berita"}
-                </button>
-              </div>
-            </form>
-          </section>
-        )}
-
-        <section className="news-list-panel">
-          <div className="dashboard-panel-heading">
+        <div className="dashboard-content news-management">
+          <section className="news-page-heading">
             <div>
               <span className="dashboard-section-label">
-                CONTENT MANAGEMENT
+                PUBLICATION CENTER
               </span>
-              <h2>Daftar Artikel</h2>
+              <h2>Ruang Redaksi</h2>
+              <p>
+                Kelola artikel, atur publikasi, dan perbarui informasi
+                Aksara Bawana.
+              </p>
             </div>
-            <span className="news-total">{news.length} Artikel</span>
-          </div>
 
-          {loading ? (
-            <p className="news-empty">Memuat data berita...</p>
-          ) : news.length === 0 ? (
-            <div className="news-empty">
-              <span>✎</span>
-              <h3>Belum ada berita.</h3>
-              <p>Mulai terbitkan artikel pertama Aksara Bawana.</p>
-              <button onClick={openNewForm}>+ Tulis Berita</button>
-            </div>
-          ) : (
-            <div className="news-table-wrap">
-              <table className="news-table">
-                <thead>
-                  <tr>
-                    <th>JUDUL ARTIKEL</th>
-                    <th>KATEGORI</th>
-                    <th>STATUS</th>
-                    <th>TANGGAL</th>
-                    <th>AKSI</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {news.map((item) => (
-                    <tr key={item.id}>
-                      <td>
-                        <strong>{item.title}</strong>
-                        <small>{item.author || "Aksara Bawana"}</small>
-                      </td>
-                      <td>{item.category || "Umum"}</td>
-                      <td>
-                        <span className={`news-status ${item.status}`}>
-                          {item.status === "published" ? "Terbit" : "Draft"}
-                        </span>
-                      </td>
-                      <td>
-                        {new Date(item.created_at).toLocaleDateString("id-ID")}
-                      </td>
-                      <td>
-                        <div className="news-actions">
-                          <button onClick={() => openEditForm(item)}>
-                            Edit
-                          </button>
-                          <button onClick={() => handleDelete(item.id)}>
-                            Hapus
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <button
+              className="news-add-button"
+              onClick={openNewForm}
+            >
+              <span>＋</span> Tulis Berita
+            </button>
+          </section>
+
+          {notice && (
+            <div className="news-notice success">
+              <span>✓</span> {notice}
+              <button onClick={() => setNotice("")}>×</button>
             </div>
           )}
-        </section>
 
-        <footer className="dashboard-footer">
-          © {new Date().getFullYear()} Aksara Bawana Management System.
-        </footer>
+          {error && (
+            <div className="news-notice error">
+              <span>!</span> {error}
+              <button onClick={() => setError("")}>×</button>
+            </div>
+          )}
+
+          <section className="news-summary-grid">
+            <article className="news-summary-card">
+              <span className="news-summary-icon">▤</span>
+              <div>
+                <small>TOTAL ARTIKEL</small>
+                <strong>{news.length}</strong>
+              </div>
+            </article>
+
+            <article className="news-summary-card">
+              <span className="news-summary-icon published">✓</span>
+              <div>
+                <small>SUDAH TERBIT</small>
+                <strong>{publishedCount}</strong>
+              </div>
+            </article>
+
+            <article className="news-summary-card">
+              <span className="news-summary-icon draft">◷</span>
+              <div>
+                <small>MASIH DRAFT</small>
+                <strong>{draftCount}</strong>
+              </div>
+            </article>
+          </section>
+
+          {showForm && (
+            <section className="news-editor-card" id="news-editor">
+              <div className="news-editor-heading">
+                <div>
+                  <span className="dashboard-section-label">
+                    ARTICLE EDITOR
+                  </span>
+                  <h2>
+                    {editingId ? "Edit Berita" : "Tulis Berita Baru"}
+                  </h2>
+                  <p>
+                    Lengkapi informasi artikel sebelum menyimpannya.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="news-close-button"
+                  onClick={closeForm}
+                >
+                  ×
+                </button>
+              </div>
+
+              <form onSubmit={handleSave} className="news-editor-form">
+                <div className="news-form-grid">
+                  <div className="news-form-field full">
+                    <label>Judul Berita *</label>
+                    <input
+                      value={form.title}
+                      onChange={(e) =>
+                        updateField("title", e.target.value)
+                      }
+                      placeholder="Masukkan judul berita"
+                      required
+                    />
+                  </div>
+
+                  <div className="news-form-field full">
+                    <label>Ringkasan Berita</label>
+                    <textarea
+                      rows="3"
+                      value={form.excerpt}
+                      onChange={(e) =>
+                        updateField("excerpt", e.target.value)
+                      }
+                      placeholder="Tuliskan ringkasan singkat berita..."
+                    />
+                  </div>
+
+                  <div className="news-form-field">
+                    <label>Kategori</label>
+                    <input
+                      value={form.category}
+                      onChange={(e) =>
+                        updateField("category", e.target.value)
+                      }
+                      placeholder="Contoh: Pendidikan"
+                    />
+                  </div>
+
+                  <div className="news-form-field">
+                    <label>Penulis</label>
+                    <input
+                      value={form.author}
+                      onChange={(e) =>
+                        updateField("author", e.target.value)
+                      }
+                      placeholder="Nama penulis"
+                    />
+                  </div>
+
+                  <div className="news-form-field full">
+                    <label>URL Gambar Sampul</label>
+                    <input
+                      type="url"
+                      value={form.cover_image}
+                      onChange={(e) =>
+                        updateField("cover_image", e.target.value)
+                      }
+                      placeholder="https://alamat-gambar.com/foto.jpg"
+                    />
+
+                    {form.cover_image && (
+                      <div className="news-image-preview">
+                        <img
+                          src={form.cover_image}
+                          alt="Pratinjau sampul"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="news-form-field full">
+                    <label>Isi Berita *</label>
+                    <textarea
+                      rows="12"
+                      value={form.body}
+                      onChange={(e) =>
+                        updateField("body", e.target.value)
+                      }
+                      placeholder="Tuliskan isi berita secara lengkap..."
+                      required
+                    />
+                    <small>
+                      Pisahkan paragraf menggunakan baris baru.
+                    </small>
+                  </div>
+
+                  <div className="news-form-field full">
+                    <label>Status Publikasi</label>
+                    <select
+                      value={form.status}
+                      onChange={(e) =>
+                        updateField("status", e.target.value)
+                      }
+                    >
+                      <option value="draft">Simpan sebagai Draft</option>
+                      <option value="published">Publikasikan Sekarang</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="news-editor-actions">
+                  <button
+                    type="button"
+                    className="news-cancel-button"
+                    onClick={closeForm}
+                  >
+                    Batal
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="news-save-button"
+                    disabled={saving}
+                  >
+                    {saving
+                      ? "Menyimpan..."
+                      : editingId
+                        ? "Simpan Perubahan"
+                        : "Simpan Berita"}
+                  </button>
+                </div>
+              </form>
+            </section>
+          )}
+
+          <section className="news-list-card">
+            <div className="news-list-heading">
+              <div>
+                <span className="dashboard-section-label">
+                  CONTENT LIBRARY
+                </span>
+                <h2>Daftar Artikel</h2>
+              </div>
+
+              <span className="news-result-count">
+                {filteredNews.length} artikel
+              </span>
+            </div>
+
+            <div className="news-toolbar">
+              <div className="news-search">
+                <span>⌕</span>
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Cari judul, kategori, atau penulis..."
+                />
+              </div>
+
+              <select
+                className="news-filter"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              >
+                <option value="all">Semua Status</option>
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+              </select>
+            </div>
+
+            {loading ? (
+              <div className="news-empty-state">
+                <span className="admin-loader"></span>
+                <p>Memuat daftar berita...</p>
+              </div>
+            ) : filteredNews.length === 0 ? (
+              <div className="news-empty-state">
+                <span>▤</span>
+                <strong>Belum ada artikel ditemukan</strong>
+                <p>
+                  Coba ubah kata pencarian atau tambahkan berita baru.
+                </p>
+              </div>
+            ) : (
+              <div className="news-table-wrap">
+                <table className="news-table">
+                  <thead>
+                    <tr>
+                      <th>ARTIKEL</th>
+                      <th>KATEGORI</th>
+                      <th>TANGGAL</th>
+                      <th>STATUS</th>
+                      <th className="news-action-heading">AKSI</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {filteredNews.map((item) => (
+                      <tr key={item.id}>
+                        <td>
+                          <div className="news-table-article">
+                            {item.cover_image ? (
+                              <img
+                                src={item.cover_image}
+                                alt=""
+                              />
+                            ) : (
+                              <div className="news-no-image">A.</div>
+                            )}
+
+                            <div>
+                              <strong>{item.title}</strong>
+                              <small>{item.author || "Aksara Bawana"}</small>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td>
+                          <span className="news-category">
+                            {item.category || "Umum"}
+                          </span>
+                        </td>
+
+                        <td className="news-date">
+                          {formatDate(item.created_at)}
+                        </td>
+
+                        <td>
+                          <span
+                            className={`news-status ${
+                              item.status === "published"
+                                ? "is-published"
+                                : "is-draft"
+                            }`}
+                          >
+                            <i></i>
+                            {item.status === "published"
+                              ? "Published"
+                              : "Draft"}
+                          </span>
+                        </td>
+
+                        <td>
+                          <div className="news-row-actions">
+                            <button
+                              onClick={() => openEditForm(item)}
+                              className="news-edit-button"
+                            >
+                              Edit
+                            </button>
+
+                            <button
+                              onClick={() => handleDelete(item.id)}
+                              className="news-delete-button"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <footer className="dashboard-footer">
+            <span>© {new Date().getFullYear()} Aksara Bawana.</span>
+            <span>Publication Management</span>
+          </footer>
+        </div>
       </main>
     </div>
   );

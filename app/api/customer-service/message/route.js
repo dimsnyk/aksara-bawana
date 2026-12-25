@@ -24,6 +24,82 @@ function jsonResponse(data, status = 200) {
   return NextResponse.json(data, { status });
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function callGeminiWithRetry(payload) {
+  const url =
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+
+  const maxRetries = 3;
+  let lastError = "";
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    let response;
+
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": process.env.GEMINI_API_KEY,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(45000),
+      });
+    } catch (error) {
+      lastError = error.message || "Koneksi ke Gemini gagal.";
+
+      if (attempt === maxRetries) {
+        throw new Error(lastError);
+      }
+
+      await sleep(1000 * Math.pow(2, attempt));
+      continue;
+    }
+
+    if (response.ok) {
+      return await response.json();
+    }
+
+    const details = await response.text();
+    lastError = details;
+
+    console.error(
+      `Gemini error (percobaan ${attempt + 1}):`,
+      details
+    );
+
+    const retryable = [429, 503].includes(response.status);
+
+    if (!retryable || attempt === maxRetries) {
+      break;
+    }
+
+    // Jangan mengulang jika 429 disebabkan kuota harian/bulanan habis.
+    if (response.status === 429) {
+      const quotaExhausted =
+        /per_day|per_day_per_project|quota.*exceeded|billing|spend cap/i.test(
+          details
+        );
+
+      if (quotaExhausted) {
+        break;
+      }
+    }
+
+    const delay = 1000 * Math.pow(2, attempt);
+    console.log(
+      `Gemini akan dicoba ulang dalam ${delay / 1000} detik.`
+    );
+
+    await sleep(delay);
+  }
+
+  throw new Error(lastError || "Gemini sedang tidak tersedia.");
+}
+
 export async function POST(request) {
   try {
     if (
@@ -37,7 +113,6 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-
     const token = String(body.token || "");
     const message = String(body.message || "").trim();
     const visitorName = String(body.name || "Pengunjung")
@@ -178,52 +253,29 @@ DATA PERUSAHAAN:
 ${companyContext}
 `;
 
-    const aiResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "x-goog-api-key": process.env.GEMINI_API_KEY,
-          "Content-Type": "application/json",
+    const aiData = await callGeminiWithRetry({
+      systemInstruction: {
+        parts: [{ text: systemPrompt }],
+      },
+      contents: chatHistory,
+      generationConfig: {
+        temperature: 0.3,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "OBJECT",
+          properties: {
+            reply: { type: "STRING" },
+            handoff: { type: "BOOLEAN" },
+          },
+          required: ["reply", "handoff"],
         },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemPrompt }],
-          },
-          contents: chatHistory,
-          generationConfig: {
-            temperature: 0.3,
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "OBJECT",
-              properties: {
-                reply: { type: "STRING" },
-                handoff: { type: "BOOLEAN" },
-              },
-              required: ["reply", "handoff"],
-            },
-          },
-        }),
-      }
-    );
+      },
+    });
 
-    if (!aiResponse.ok) {
-      const details = await aiResponse.text();
-      console.error("Gemini error:", details);
-
-      return jsonResponse(
-        { error: "AI Customer Service sedang mengalami gangguan." },
-        502
-      );
-    }
-
-    const aiData = await aiResponse.json();
-
-    const rawReply =
-      aiData.candidates?.[0]?.content?.parts
-        ?.map((part) => part.text || "")
-        .join("")
-        .trim();
+    const rawReply = aiData.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text || "")
+      .join("")
+      .trim();
 
     if (!rawReply) {
       console.error("Gemini response:", JSON.stringify(aiData));
@@ -271,6 +323,20 @@ ${companyContext}
     });
   } catch (error) {
     console.error("Customer Service API error:", error);
+
+    const isGeminiError =
+      error.message?.includes("Gemini") ||
+      error.message?.includes("fetch failed");
+
+    if (isGeminiError) {
+      return jsonResponse(
+        {
+          error:
+            "AI Customer Service sedang sibuk. Pesan kamu sudah tersimpan. Silakan coba kirim kembali beberapa saat lagi.",
+        },
+        503
+      );
+    }
 
     return jsonResponse(
       { error: "Terjadi kesalahan pada Customer Service." },

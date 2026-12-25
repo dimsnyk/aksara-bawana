@@ -12,6 +12,34 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
+function getYouTubeEmbedUrl(url) {
+  if (!url) return "";
+
+  try {
+    const parsed = new URL(url);
+    let videoId = "";
+
+    if (parsed.hostname.includes("youtu.be")) {
+      videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+    } else if (parsed.hostname.includes("youtube.com")) {
+      if (parsed.pathname === "/watch") {
+        videoId = parsed.searchParams.get("v") || "";
+      } else if (
+        parsed.pathname.startsWith("/embed/") ||
+        parsed.pathname.startsWith("/shorts/")
+      ) {
+        videoId = parsed.pathname.split("/")[2] || "";
+      }
+    }
+
+    if (!/^[\w-]{11}$/.test(videoId)) return "";
+
+    return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=1&rel=0&playsinline=1`;
+  } catch {
+    return "";
+  }
+}
+
 function formatDate(value) {
   if (!value) return "";
 
@@ -52,6 +80,10 @@ export default async function Home() {
   const about =
     content.about ||
     "Aksara Bawana merupakan kemitraan yang menaungi unit usaha di bidang media, pendidikan, dan layanan kreatif. Kami membuka ruang bagi kolaborasi untuk tumbuh menjadi karya dan memberikan dampak yang lebih luas.";
+
+  const whoWeAreVideo = getYouTubeEmbedUrl(
+    content.who_we_are_video || ""
+  );
 
   const email = content.contact_email || "aksarabawana@gmail.com";
   const logo = content.logo_url || "";
@@ -156,10 +188,27 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="intro reveal" id="tentang">
+        <section className="intro intro-with-video reveal" id="tentang">
           <div className="section-tag">01 / WHO WE ARE</div>
 
-          <div>
+          <div className="intro-video">
+            {whoWeAreVideo ? (
+              <iframe
+                src={whoWeAreVideo}
+                title="Video Aksara Bawana — Who We Are"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                loading="lazy"
+              />
+            ) : (
+              <div className="intro-video-empty">
+                <span>AKSARA BAWANA</span>
+                <p>Video profil belum ditambahkan.</p>
+              </div>
+            )}
+          </div>
+
+          <div className="intro-copy">
             <h2>
               Bukan sekadar kemitraan.
               <br />

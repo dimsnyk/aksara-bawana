@@ -44,6 +44,15 @@ const initialUnits = [
   },
 ];
 
+const initialOrganization = [
+  { role: "Wakil", name: "" },
+  { role: "Sekretaris / Administrator", name: "" },
+  { role: "Penanggung Jawab Media", name: "" },
+  { role: "Penanggung Jawab Publikasi", name: "" },
+  { role: "Penanggung Jawab Akademi", name: "" },
+  { role: "Anggota", name: "" },
+];
+
 const initialContent = {
   slogan: "Setiap Gagasan Punya Ruang.",
   description: "",
@@ -57,6 +66,8 @@ const initialContent = {
   director_name: "",
   director_title: "Direktur Utama",
   director_photo: "",
+  director_bio: "",
+  organization_structure: initialOrganization,
   logo_url: "",
   hero_background: "",
   ecosystem_title: "Satu Ekosistem, Banyak Kemungkinan",
@@ -105,6 +116,10 @@ export default function ContentManagement() {
             data.content.business_units.length
               ? data.content.business_units
               : initialUnits,
+          organization_structure:
+            Array.isArray(data.content.organization_structure)
+              ? data.content.organization_structure
+              : initialOrganization,
         });
       }
 
@@ -133,6 +148,24 @@ export default function ContentManagement() {
       return {
         ...previous,
         business_units: units,
+      };
+    });
+  }
+
+  function updateOrganization(index, value) {
+    setContent((previous) => {
+      const organization = [
+        ...(previous.organization_structure || initialOrganization),
+      ];
+
+      organization[index] = {
+        ...organization[index],
+        name: value,
+      };
+
+      return {
+        ...previous,
+        organization_structure: organization,
       };
     });
   }
@@ -538,6 +571,7 @@ export default function ContentManagement() {
                 placeholder="Masukkan nama lengkap"
               />
             </label>
+
             <label>
               Jabatan
               <input
@@ -546,16 +580,66 @@ export default function ContentManagement() {
                 placeholder="Direktur Utama"
               />
             </label>
+
             <UploadField
               field="director_photo"
               label="Foto Direktur Utama"
               accept="image/png,image/jpeg,image/webp"
               description="Gunakan foto formal atau profesional."
             />
+
+            <label>
+              Biografi Direktur Utama
+              <textarea
+                rows={7}
+                value={content.director_bio || ""}
+                onChange={(e) => updateField("director_bio", e.target.value)}
+                placeholder="Tuliskan profil, latar belakang, pengalaman, dan perjalanan Direktur Utama..."
+              />
+            </label>
           </div>
 
           <div className="content-section-heading">
             <span>03</span>
+            <div>
+              <h2>Struktur Organisasi</h2>
+              <p>
+                Masukkan nama setiap pengurus. Bagian ini akan ditampilkan
+                sebagai bagan organisasi pada profil Direktur.
+              </p>
+            </div>
+          </div>
+
+          <div className="news-form organization-admin-form">
+            {(content.organization_structure || initialOrganization).map(
+              (person, index) => (
+                <label key={person.role}>
+                  {person.role}
+                  {person.role === "Anggota" ? (
+                    <textarea
+                      rows={4}
+                      value={person.name || ""}
+                      onChange={(e) =>
+                        updateOrganization(index, e.target.value)
+                      }
+                      placeholder="Masukkan nama anggota. Pisahkan setiap nama dengan baris baru."
+                    />
+                  ) : (
+                    <input
+                      value={person.name || ""}
+                      onChange={(e) =>
+                        updateOrganization(index, e.target.value)
+                      }
+                      placeholder={`Nama ${person.role}`}
+                    />
+                  )}
+                </label>
+              )
+            )}
+          </div>
+
+          <div className="content-section-heading">
+            <span>04</span>
             <div>
               <h2>Tentang Aksara Bawana</h2>
               <p>Profil organisasi, visi, dan misi.</p>
@@ -590,7 +674,7 @@ export default function ContentManagement() {
           </div>
 
           <div className="content-section-heading">
-            <span>04</span>
+            <span>05</span>
             <div>
               <h2>Satu Ekosistem, Banyak Kemungkinan</h2>
               <p>Atur judul dan pengantar bagian ekosistem layanan.</p>
@@ -618,9 +702,8 @@ export default function ContentManagement() {
             </label>
           </div>
 
-          {/* PENGELOLAAN TIGA UNIT USAHA */}
           <div className="content-section-heading">
-            <span>05</span>
+            <span>06</span>
             <div>
               <h2>What We Do — Unit Usaha</h2>
               <p>
@@ -768,7 +851,7 @@ export default function ContentManagement() {
           </div>
 
           <div className="content-section-heading">
-            <span>06</span>
+            <span>07</span>
             <div>
               <h2>Surat Permohonan Kerja Sama</h2>
               <p>Unggah dokumen resmi agar dapat diakses pengunjung.</p>
@@ -805,7 +888,7 @@ export default function ContentManagement() {
           </div>
 
           <div className="content-section-heading">
-            <span>07</span>
+            <span>08</span>
             <div>
               <h2>Informasi Kontak</h2>
               <p>Saluran komunikasi resmi Aksara Bawana.</p>

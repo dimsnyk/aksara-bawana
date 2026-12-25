@@ -6402,3 +6402,133 @@ a {
     line-height: 1.8;
   }
 }
+/* SIDEBAR ADMIN — NEW DESIGN */
+
+.dashboard-sidebar {
+  width: 275px;
+  min-width: 275px;
+  padding: 28px 18px 22px;
+  background: #151b2b;
+  border-right: 1px solid #252d40;
+  color: #fff;
+}
+
+.dashboard-brand {
+  min-height: 65px;
+  padding: 0 8px 22px;
+  color: #fff;
+}
+
+.dashboard-brand-logo,
+.dashboard-brand-fallback {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #fff;
+  padding: 5px;
+}
+
+.dashboard-brand-fallback {
+  display: grid;
+  place-items: center;
+  background: #b51f32;
+  color: #fff;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.dashboard-brand-text strong {
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 1.1px;
+}
+
+.dashboard-brand-text small {
+  color: #929bb0;
+  font-size: 8px;
+}
+
+.dashboard-sidebar-divider {
+  background: #ffffff15;
+  margin-bottom: 25px;
+}
+
+.dashboard-menu-label {
+  color: #77839c;
+  font-size: 9px;
+  letter-spacing: 1.7px;
+}
+
+.dashboard-nav {
+  gap: 7px;
+}
+
+.dashboard-nav-link,
+.dashboard-logout {
+  min-height: 48px;
+  border-radius: 10px;
+  color: #aeb7c9;
+  font-size: 12px;
+}
+
+.dashboard-nav-link:hover,
+.dashboard-logout:hover {
+  background: #ffffff0d;
+  color: #fff;
+}
+
+.dashboard-nav-link.active {
+  background: #b51f32;
+  color: #fff;
+  box-shadow: 0 5px 15px #b51f3240;
+}
+
+.dashboard-active-indicator {
+  background: #fff;
+}
+
+.dashboard-sidebar-bottom .dashboard-menu-label {
+  margin-top: 15px;
+}
+
+.dashboard-sidebar-version {
+  color: #929bb0;
+  border-color: #ffffff18;
+}
+
+.dashboard-main {
+  background: #f5f6fa;
+}
+
+.dashboard-topbar {
+  box-shadow: 0 3px 15px #151b2b08;
+}
+
+@media (max-width: 760px) {
+  .dashboard-sidebar {
+    width: 100%;
+    padding: 13px 15px;
+    background: #151b2b;
+  }
+
+  .dashboard-brand {
+    padding-bottom: 13px;
+  }
+
+  .dashboard-brand-logo,
+  .dashboard-brand-fallback {
+    width: 38px;
+    height: 38px;
+  }
+
+  .dashboard-nav-link {
+    color: #c0c8d8;
+  }
+
+  .dashboard-nav-link.active {
+    background: #b51f32;
+    color: #fff;
+  }
+}

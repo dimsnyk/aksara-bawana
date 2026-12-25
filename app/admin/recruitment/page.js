@@ -11,6 +11,34 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
+async function readApiResponse(response) {
+  const rawResponse = await response.text();
+
+  if (!rawResponse) {
+    throw new Error(
+      `Server mengirim respons kosong. HTTP ${response.status}.`
+    );
+  }
+
+  let result;
+
+  try {
+    result = JSON.parse(rawResponse);
+  } catch {
+    throw new Error(
+      `Respons server bukan JSON. HTTP ${response.status}. Isi: ${rawResponse.slice(0, 300)}`
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      result.error || `Permintaan gagal. HTTP ${response.status}.`
+    );
+  }
+
+  return result;
+}
+
 export default function RecruitmentAdmin() {
   const router = useRouter();
 
@@ -47,14 +75,11 @@ export default function RecruitmentAdmin() {
         cache: "no-store",
       });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Gagal memuat data pelamar.");
-      }
+      const result = await readApiResponse(response);
 
       setApplications(result.applications || []);
     } catch (err) {
+      console.error("Recruitment load error:", err);
       setError(err.message || "Terjadi kesalahan.");
     } finally {
       setLoading(false);
@@ -96,19 +121,20 @@ export default function RecruitmentAdmin() {
         }),
       });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Aksi gagal dilakukan.");
-      }
+      const result = await readApiResponse(response);
 
       if (action === "download") {
+        if (!result.url) {
+          throw new Error("Tautan unduhan tidak ditemukan.");
+        }
+
         window.open(result.url, "_blank", "noopener,noreferrer");
       } else {
         setSelected(null);
         await loadApplications();
       }
     } catch (err) {
+      console.error("Recruitment action error:", err);
       setError(err.message || "Terjadi kesalahan.");
     } finally {
       setProcessing(false);
@@ -305,11 +331,14 @@ export default function RecruitmentAdmin() {
       </main>
 
       {selected && (
-        <div className="ra-overlay" onMouseDown={(e) => {
-          if (e.target === e.currentTarget && !processing) {
-            setSelected(null);
-          }
-        }}>
+        <div
+          className="ra-overlay"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !processing) {
+              setSelected(null);
+            }
+          }}
+        >
           <div className="ra-modal">
             <button
               className="ra-close"
@@ -334,7 +363,9 @@ export default function RecruitmentAdmin() {
               <div><span>Tanggal Mendaftar</span><strong>{formatDate(selected.created_at)}</strong></div>
               <div>
                 <span>Status</span>
-                <strong>{selected.status === "read" ? "Sudah Dibaca" : "Belum Dibaca"}</strong>
+                <strong>
+                  {selected.status === "read" ? "Sudah Dibaca" : "Belum Dibaca"}
+                </strong>
               </div>
             </div>
 
@@ -497,7 +528,7 @@ export default function RecruitmentAdmin() {
         .ra-empty span { display: block; font-size: 32px; margin-bottom: 12px; }
         .ra-empty strong { display: block; color: #45383d; }
         .ra-empty p { font-size: 12px; }
-        .ra-error { background: #fff0f0; color: #a32d38; border: 1px solid #f1d1d1; border-radius: 6px; padding: 13px; margin-bottom: 18px; font-size: 13px; }
+        .ra-error { background: #fff0f0; color: #a32d38; border: 1px solid #f1d1d1; border-radius: 6px; padding: 13px; margin-bottom: 18px; font-size: 13px; overflow-wrap: anywhere; }
         .ra-footer { padding: 30px 0; color: #988b8f; font-size: 11px; }
         .ra-overlay { position: fixed; inset: 0; z-index: 30; background: #1d1015b8; display: grid; place-items: center; padding: 18px; overflow-y: auto; }
         .ra-modal { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: white; padding: 32px; border-radius: 10px; position: relative; }

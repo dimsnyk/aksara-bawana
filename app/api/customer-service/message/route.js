@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { createHash } from "crypto";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -32,10 +33,10 @@ async function callGeminiWithRetry(payload) {
   const url =
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
 
-  const maxRetries = 3;
+  const maxAttempts = 2;
   let lastError = "";
 
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     let response;
 
     try {
@@ -46,16 +47,25 @@ async function callGeminiWithRetry(payload) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(10000),
       });
     } catch (error) {
-      lastError = error.message || "Koneksi ke Gemini gagal.";
-
-      if (attempt === maxRetries) {
-        throw new Error(lastError);
+      if (
+        error.name === "TimeoutError" ||
+        error.name === "AbortError"
+      ) {
+        throw new Error(
+          "Gemini timeout: server terlalu lama memberikan jawaban."
+        );
       }
 
-      await sleep(1000 * Math.pow(2, attempt));
+      lastError = error.message || "Koneksi ke Gemini gagal.";
+
+      if (attempt === maxAttempts) {
+        throw new Error(`Gemini error: ${lastError}`);
+      }
+
+      await sleep(500);
       continue;
     }
 
@@ -67,17 +77,16 @@ async function callGeminiWithRetry(payload) {
     lastError = details;
 
     console.error(
-      `Gemini error (percobaan ${attempt + 1}):`,
+      `Gemini error (percobaan ${attempt}):`,
       details
     );
 
     const retryable = [429, 503].includes(response.status);
 
-    if (!retryable || attempt === maxRetries) {
+    if (!retryable || attempt === maxAttempts) {
       break;
     }
 
-    // Jangan mengulang jika 429 disebabkan kuota harian/bulanan habis.
     if (response.status === 429) {
       const quotaExhausted =
         /per_day|per_day_per_project|quota.*exceeded|billing|spend cap/i.test(
@@ -89,15 +98,11 @@ async function callGeminiWithRetry(payload) {
       }
     }
 
-    const delay = 1000 * Math.pow(2, attempt);
-    console.log(
-      `Gemini akan dicoba ulang dalam ${delay / 1000} detik.`
-    );
-
-    await sleep(delay);
+    console.log("Mencoba ulang koneksi Gemini...");
+    await sleep(500);
   }
 
-  throw new Error(lastError || "Gemini sedang tidak tersedia.");
+  throw new Error(`Gemini error: ${lastError || "Server tidak tersedia."}`);
 }
 
 export async function POST(request) {
@@ -332,7 +337,7 @@ ${companyContext}
       return jsonResponse(
         {
           error:
-            "AI Customer Service sedang sibuk. Pesan kamu sudah tersimpan. Silakan coba kirim kembali beberapa saat lagi.",
+            "AI Customer Service sedang sibuk atau membutuhkan waktu lebih lama. Pesan kamu sudah tersimpan. Silakan coba kembali beberapa saat lagi.",
         },
         503
       );

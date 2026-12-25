@@ -28,7 +28,7 @@ export async function POST(request) {
   try {
     if (
       !process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      !process.env.OPENAI_API_KEY
+      !process.env.GEMINI_API_KEY
     ) {
       return jsonResponse(
         { error: "Konfigurasi server Customer Service belum lengkap." },
@@ -45,7 +45,10 @@ export async function POST(request) {
       .slice(0, 100);
 
     if (token.length < 20 || token.length > 200) {
-      return jsonResponse({ error: "Token pengunjung tidak valid." }, 400);
+      return jsonResponse(
+        { error: "Token pengunjung tidak valid." },
+        400
+      );
     }
 
     if (!message || message.length > 5000) {
@@ -63,24 +66,21 @@ export async function POST(request) {
       .eq("visitor_token_hash", tokenHash)
       .maybeSingle();
 
-    if (findError) {
-      throw findError;
-    }
+    if (findError) throw findError;
 
     if (!conversation) {
-      const { data: newConversation, error: createError } = await supabase
-        .from("cs_conversations")
-        .insert({
-          visitor_token_hash: tokenHash,
-          visitor_name: visitorName || "Pengunjung",
-          status: "ai",
-        })
-        .select()
-        .single();
+      const { data: newConversation, error: createError } =
+        await supabase
+          .from("cs_conversations")
+          .insert({
+            visitor_token_hash: tokenHash,
+            visitor_name: visitorName || "Pengunjung",
+            status: "ai",
+          })
+          .select()
+          .single();
 
-      if (createError) {
-        throw createError;
-      }
+      if (createError) throw createError;
 
       conversation = newConversation;
     }
@@ -89,7 +89,8 @@ export async function POST(request) {
       return jsonResponse({
         conversationId: conversation.id,
         status: "closed",
-        reply: "Percakapan ini sudah ditutup. Silakan mulai percakapan baru.",
+        reply:
+          "Percakapan ini sudah ditutup. Silakan mulai percakapan baru.",
       });
     }
 
@@ -101,11 +102,12 @@ export async function POST(request) {
         message,
       });
 
-    if (visitorMessageError) {
-      throw visitorMessageError;
-    }
+    if (visitorMessageError) throw visitorMessageError;
 
-    if (conversation.status === "human" || conversation.status === "waiting") {
+    if (
+      conversation.status === "human" ||
+      conversation.status === "waiting"
+    ) {
       return jsonResponse({
         conversationId: conversation.id,
         status: conversation.status,
@@ -119,9 +121,7 @@ export async function POST(request) {
       .limit(1)
       .maybeSingle();
 
-    if (siteError) {
-      throw siteError;
-    }
+    if (siteError) throw siteError;
 
     const companyContext = JSON.stringify(
       siteData?.content || {},
@@ -136,38 +136,16 @@ export async function POST(request) {
       .order("created_at", { ascending: false })
       .limit(12);
 
-    if (historyError) {
-      throw historyError;
-    }
+    if (historyError) throw historyError;
 
     const chatHistory = (history || [])
       .reverse()
       .map((item) => ({
-        role:
-          item.sender === "visitor"
-            ? "user"
-            : item.sender === "ai"
-              ? "assistant"
-              : "assistant",
-        content: item.message,
+        role: item.sender === "visitor" ? "user" : "model",
+        parts: [{ text: item.message }],
       }));
 
-    const aiResponse = await fetch(
-      "https://api.openai.com/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
-          temperature: 0.3,
-          response_format: { type: "json_object" },
-          messages: [
-            {
-              role: "system",
-              content: `
+    const systemPrompt = `
 Kamu adalah AI Customer Service resmi Aksara Bawana.
 
 TUGAS:
@@ -198,17 +176,40 @@ Jika harus dialihkan:
 
 DATA PERUSAHAAN:
 ${companyContext}
-              `,
+`;
+
+    const aiResponse = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": process.env.GEMINI_API_KEY,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: systemPrompt }],
+          },
+          contents: chatHistory,
+          generationConfig: {
+            temperature: 0.3,
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                reply: { type: "STRING" },
+                handoff: { type: "BOOLEAN" },
+              },
+              required: ["reply", "handoff"],
             },
-            ...chatHistory,
-          ],
+          },
         }),
       }
     );
 
     if (!aiResponse.ok) {
       const details = await aiResponse.text();
-      console.error("OpenAI error:", details);
+      console.error("Gemini error:", details);
 
       return jsonResponse(
         { error: "AI Customer Service sedang mengalami gangguan." },
@@ -217,10 +218,16 @@ ${companyContext}
     }
 
     const aiData = await aiResponse.json();
-    const rawReply = aiData.choices?.[0]?.message?.content;
+
+    const rawReply =
+      aiData.candidates?.[0]?.content?.parts
+        ?.map((part) => part.text || "")
+        .join("")
+        .trim();
 
     if (!rawReply) {
-      throw new Error("AI tidak menghasilkan jawaban.");
+      console.error("Gemini response:", JSON.stringify(aiData));
+      throw new Error("Gemini tidak menghasilkan jawaban.");
     }
 
     let result;
@@ -228,7 +235,7 @@ ${companyContext}
     try {
       result = JSON.parse(rawReply);
     } catch {
-      throw new Error("Format jawaban AI tidak valid.");
+      throw new Error("Format jawaban Gemini tidak valid.");
     }
 
     const reply = String(result.reply || "").trim();
@@ -246,9 +253,7 @@ ${companyContext}
         message: reply,
       });
 
-    if (saveReplyError) {
-      throw saveReplyError;
-    }
+    if (saveReplyError) throw saveReplyError;
 
     if (handoff) {
       const { error: statusError } = await supabase
@@ -256,9 +261,7 @@ ${companyContext}
         .update({ status: "waiting" })
         .eq("id", conversation.id);
 
-      if (statusError) {
-        throw statusError;
-      }
+      if (statusError) throw statusError;
     }
 
     return jsonResponse({

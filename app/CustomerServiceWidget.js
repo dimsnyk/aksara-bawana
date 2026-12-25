@@ -36,7 +36,6 @@ export default function CustomerServiceWidget() {
 
   const loadHistory = useCallback(async (currentToken, silent = false) => {
     if (!currentToken) return;
-
     if (!silent) setLoading(true);
 
     try {
@@ -95,7 +94,6 @@ export default function CustomerServiceWidget() {
     e.preventDefault();
 
     const text = message.trim();
-
     if (!text || !token || sending) return;
 
     if (status === "closed") {
@@ -191,7 +189,22 @@ export default function CustomerServiceWidget() {
         onClick={() => setOpen(!open)}
         aria-label={open ? "Tutup Customer Service" : "Buka Customer Service"}
       >
-        {open ? "×" : "✉"}
+        {open ? (
+          <span className="cs-launcher-close">×</span>
+        ) : (
+          <svg
+            className="cs-phone-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M7.2 3.5H4.8C4.08 3.5 3.5 4.08 3.5 4.8C3.5 13.46 10.54 20.5 19.2 20.5C19.92 20.5 20.5 19.92 20.5 19.2V16.8C20.5 16.08 19.92 15.5 19.2 15.5L15.8 15.1C15.25 15.03 14.7 15.22 14.31 15.61L12.1 17.82C9.48 16.49 7.51 14.52 6.18 11.9L8.39 9.69C8.78 9.3 8.97 8.75 8.9 8.2L8.5 4.8C8.5 4.08 7.92 3.5 7.2 3.5Z"
+              fill="currentColor"
+            />
+          </svg>
+        )}
         {!open && <span className="cs-launcher-label">Butuh bantuan?</span>}
       </button>
 
@@ -342,12 +355,22 @@ export default function CustomerServiceWidget() {
           border-radius: 50%;
           background: #96394d;
           color: white;
-          font-size: 25px;
           cursor: pointer;
           box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
           display: flex;
           align-items: center;
           justify-content: center;
+        }
+
+        .cs-phone-icon {
+          width: 27px;
+          height: 27px;
+          display: block;
+        }
+
+        .cs-launcher-close {
+          font-size: 30px;
+          line-height: 1;
         }
 
         .cs-launcher-label {

@@ -57,6 +57,7 @@ const initialContent = {
   slogan: "Setiap Gagasan Punya Ruang.",
   description: "",
   about: "",
+  who_we_are_video: "",
   vision: "",
   mission: "",
   contact_email: "aksarabawana@gmail.com",
@@ -655,6 +656,24 @@ export default function ContentManagement() {
                 onChange={(e) => updateField("about", e.target.value)}
               />
             </label>
+
+            <label>
+              URL Video YouTube — Who We Are
+              <input
+                type="url"
+                value={content.who_we_are_video || ""}
+                onChange={(e) =>
+                  updateField("who_we_are_video", e.target.value)
+                }
+                placeholder="https://www.youtube.com/watch?v=..."
+              />
+              <small>
+                Tempel tautan video YouTube yang ingin ditampilkan di
+                sebelah kiri bagian Who We Are. Kosongkan jika tidak ingin
+                menampilkan video.
+              </small>
+            </label>
+
             <label>
               Visi
               <textarea

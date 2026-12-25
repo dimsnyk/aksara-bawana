@@ -16,6 +16,7 @@ const menus = [
   { icon: "▤", label: "Kelola Berita", href: "/admin/news" },
   { icon: "◫", label: "Konten Website", href: "/admin/content" },
   { icon: "✉", label: "Pesan Masuk", href: "/admin/messages" },
+  { icon: "◉", label: "Customer Service", href: "/admin/customer-service" },
 ];
 
 export default function AdminDashboard() {
@@ -97,12 +98,18 @@ export default function AdminDashboard() {
               href={menu.href}
               key={menu.href}
               className={`dashboard-nav-link ${
-                pathname === menu.href ? "active" : ""
+                pathname === menu.href ||
+                (menu.href !== "/admin/dashboard" &&
+                  pathname.startsWith(menu.href + "/"))
+                  ? "active"
+                  : ""
               }`}
             >
               <span className="dashboard-nav-icon">{menu.icon}</span>
               <span>{menu.label}</span>
-              {pathname === menu.href && (
+              {(pathname === menu.href ||
+                (menu.href !== "/admin/dashboard" &&
+                  pathname.startsWith(menu.href + "/"))) && (
                 <span className="dashboard-active-indicator"></span>
               )}
             </Link>
@@ -303,6 +310,18 @@ export default function AdminDashboard() {
                 <strong>Pesan Pengunjung</strong>
                 <small>
                   Periksa pesan, pertanyaan, dan komunikasi masuk.
+                </small>
+                <b>↗</b>
+              </Link>
+
+              <Link
+                href="/admin/customer-service"
+                className="dashboard-quick-link"
+              >
+                <span className="dashboard-quick-icon dark">◉</span>
+                <strong>Customer Service</strong>
+                <small>
+                  Layani percakapan pengunjung melalui Live Chat.
                 </small>
                 <b>↗</b>
               </Link>

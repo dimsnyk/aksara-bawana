@@ -37,6 +37,10 @@ export const metadata = {
   creator: "Aksara Bawana",
   publisher: "Aksara Bawana",
 
+  icons: {
+    icon: "/api/site-icon",
+  },
+
   verification: {
     google: "Ho7Kp81XuNUKlnw1PdM72_O20R9sbserZERtSHwbOCo",
   },

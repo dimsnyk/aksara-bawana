@@ -25,6 +25,8 @@ export default function AdminDashboard() {
   const pathname = usePathname();
 
   const [email, setEmail] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
+  const [logoError, setLogoError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
     news: 0,
@@ -42,21 +44,33 @@ export default function AdminDashboard() {
 
       setEmail(data.user.email || "Administrator");
 
-      const [newsResult, messagesResult] = await Promise.all([
-        supabase.from("news").select("id", {
-          count: "exact",
-          head: true,
-        }),
-        supabase.from("inquiries").select("id", {
-          count: "exact",
-          head: true,
-        }),
-      ]);
+      const [newsResult, messagesResult, siteResult] =
+        await Promise.all([
+          supabase.from("news").select("id", {
+            count: "exact",
+            head: true,
+          }),
+          supabase.from("inquiries").select("id", {
+            count: "exact",
+            head: true,
+          }),
+          supabase
+            .from("site_content")
+            .select("content")
+            .limit(1)
+            .maybeSingle(),
+        ]);
 
       setStats({
         news: newsResult.count ?? 0,
         messages: messagesResult.count ?? 0,
       });
+
+      if (siteResult.error) {
+        console.error("Gagal mengambil logo website:", siteResult.error);
+      } else {
+        setLogoUrl(siteResult.data?.content?.logo_url || "");
+      }
 
       setLoading(false);
     }
@@ -82,7 +96,17 @@ export default function AdminDashboard() {
     <div className="dashboard-layout">
       <aside className="dashboard-sidebar">
         <Link href="/" className="dashboard-brand">
-          <span className="dashboard-brand-mark">A.</span>
+          {logoUrl && !logoError ? (
+            <img
+              src={logoUrl}
+              alt="Logo Aksara Bawana"
+              className="dashboard-brand-logo"
+              onError={() => setLogoError(true)}
+            />
+          ) : (
+            <span className="dashboard-brand-fallback">A</span>
+          )}
+
           <span className="dashboard-brand-text">
             <strong>AKSARA BAWANA</strong>
             <small>CONTENT MANAGEMENT</small>
@@ -94,27 +118,31 @@ export default function AdminDashboard() {
         <p className="dashboard-menu-label">WORKSPACE</p>
 
         <nav className="dashboard-nav">
-          {menus.map((menu) => (
-            <Link
-              href={menu.href}
-              key={menu.href}
-              className={`dashboard-nav-link ${
-                pathname === menu.href ||
-                (menu.href !== "/admin/dashboard" &&
-                  pathname.startsWith(menu.href + "/"))
-                  ? "active"
-                  : ""
-              }`}
-            >
-              <span className="dashboard-nav-icon">{menu.icon}</span>
-              <span>{menu.label}</span>
-              {(pathname === menu.href ||
-                (menu.href !== "/admin/dashboard" &&
-                  pathname.startsWith(menu.href + "/"))) && (
-                <span className="dashboard-active-indicator"></span>
-              )}
-            </Link>
-          ))}
+          {menus.map((menu) => {
+            const isActive =
+              pathname === menu.href ||
+              (menu.href !== "/admin/dashboard" &&
+                pathname.startsWith(menu.href + "/"));
+
+            return (
+              <Link
+                href={menu.href}
+                key={menu.href}
+                className={`dashboard-nav-link ${
+                  isActive ? "active" : ""
+                }`}
+              >
+                <span className="dashboard-nav-icon">
+                  {menu.icon}
+                </span>
+                <span>{menu.label}</span>
+
+                {isActive && (
+                  <span className="dashboard-active-indicator"></span>
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="dashboard-sidebar-bottom">

@@ -2,8 +2,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export default function CustomerServiceWidget() {
+  const pathname = usePathname();
+
   const [open, setOpen] = useState(false);
   const [token, setToken] = useState("");
   const [name, setName] = useState("");
@@ -64,20 +67,22 @@ export default function CustomerServiceWidget() {
   }, []);
 
   useEffect(() => {
+    if (pathname.startsWith("/admin")) return;
+
     const savedToken = getToken();
     setToken(savedToken);
     loadHistory(savedToken);
-  }, [getToken, loadHistory]);
+  }, [pathname, getToken, loadHistory]);
 
   useEffect(() => {
-    if (!token) return;
+    if (pathname.startsWith("/admin") || !token) return;
 
     const interval = setInterval(() => {
       loadHistory(token, true);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [token, loadHistory]);
+  }, [pathname, token, loadHistory]);
 
   useEffect(() => {
     if (open) {
@@ -155,6 +160,8 @@ export default function CustomerServiceWidget() {
     human: "Sedang dilayani Customer Service",
     closed: "Percakapan telah ditutup",
   };
+
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <>

@@ -88,12 +88,32 @@ export default function DirectorProfile({
       {open && (
         <div
           className="director-modal-overlay"
+          style={{
+            position: "fixed",
+            top: "100px",
+            right: 0,
+            bottom: 0,
+            left: 0,
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "flex-start",
+            justifyContent: "center",
+            overflowY: "auto",
+            padding: "20px",
+            boxSizing: "border-box",
+          }}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setOpen(false);
           }}
         >
           <section
             className="director-modal"
+            style={{
+              maxHeight: "calc(100dvh - 140px)",
+              overflowY: "auto",
+              margin: "0 auto",
+              flexShrink: 0,
+            }}
             role="dialog"
             aria-modal="true"
             aria-label="Profil Direktur dan struktur organisasi"

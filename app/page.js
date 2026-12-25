@@ -4,6 +4,7 @@ import ScrollReveal from "./ScrollReveal";
 import VisitorContactForm from "./VisitorContactForm";
 import BusinessUnits from "./BusinessUnits";
 import DirectorProfile from "./DirectorProfile";
+import NewsPopup from "./NewsPopup";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,7 @@ export default async function Home() {
     supabase
       .from("news")
       .select(
-        "id, title, slug, excerpt, category, cover_image, author, published_at, created_at"
+        "id, title, slug, excerpt, body, category, cover_image, author, published_at, created_at"
       )
       .eq("status", "published")
       .order("published_at", { ascending: false })
@@ -277,39 +278,7 @@ export default async function Home() {
           {news.length > 0 ? (
             <div className="hot-news-grid">
               {news.map((item) => (
-                <article className="hot-news-card reveal" key={item.id}>
-                  {item.cover_image ? (
-                    <div className="hot-news-image">
-                      <img src={item.cover_image} alt={item.title} />
-                    </div>
-                  ) : (
-                    <div className="hot-news-placeholder">
-                      <span>A.</span>
-                      <small>AKSARA BAWANA MEDIA</small>
-                    </div>
-                  )}
-
-                  <div className="hot-news-card-content">
-                    <div className="hot-news-meta">
-                      <span>{item.category || "Berita"}</span>
-
-                      <span>
-                        {formatDate(item.published_at || item.created_at)}
-                      </span>
-                    </div>
-
-                    <h3>{item.title}</h3>
-
-                    <p>
-                      {item.excerpt ||
-                        "Baca informasi dan cerita terbaru dari Aksara Bawana."}
-                    </p>
-
-                    <div className="hot-news-author">
-                      {item.author || "Redaksi Aksara Bawana"}
-                    </div>
-                  </div>
-                </article>
+                <NewsPopup item={item} key={item.id} />
               ))}
             </div>
           ) : (

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
@@ -18,6 +18,35 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const [branding, setBranding] = useState({
+    logoUrl: "",
+    backgroundUrl: "",
+  });
+
+  useEffect(() => {
+    async function loadBranding() {
+      const { data, error } = await supabase
+        .from("site_content")
+        .select("content")
+        .limit(1)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Gagal memuat branding:", error.message);
+        return;
+      }
+
+      const content = data?.content || {};
+
+      setBranding({
+        logoUrl: content.logo_url || "",
+        backgroundUrl: content.hero_background || "",
+      });
+    }
+
+    loadBranding();
+  }, []);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -38,8 +67,17 @@ export default function AdminLogin() {
     router.replace("/admin/dashboard");
   }
 
+  const loginStyle = branding.backgroundUrl
+    ? {
+        backgroundImage: `linear-gradient(rgba(35, 10, 18, 0.58), rgba(35, 10, 18, 0.68)), url("${branding.backgroundUrl}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }
+    : {};
+
   return (
-    <main className="admin-login">
+    <main className="admin-login" style={loginStyle}>
       <div className="admin-decoration admin-decoration-one" />
       <div className="admin-decoration admin-decoration-two" />
 
@@ -49,7 +87,21 @@ export default function AdminLogin() {
 
       <div className="admin-login-card">
         <div className="admin-login-heading">
-          <div className="admin-brand-mark">A.</div>
+          <div
+            className={`admin-brand-mark ${
+              branding.logoUrl ? "has-image" : ""
+            }`}
+          >
+            {branding.logoUrl ? (
+              <img
+                src={branding.logoUrl}
+                alt="Logo Aksara Bawana"
+                className="admin-brand-logo"
+              />
+            ) : (
+              "A."
+            )}
+          </div>
 
           <span className="admin-eyebrow">
             AKSARA BAWANA
@@ -97,6 +149,9 @@ export default function AdminLogin() {
                 type="button"
                 className="admin-password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={
+                  showPassword ? "Sembunyikan password" : "Lihat password"
+                }
               >
                 {showPassword ? "Sembunyikan" : "Lihat"}
               </button>

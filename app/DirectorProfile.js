@@ -1,98 +1,108 @@
 
 "use client";
 
-import { useState } from "react";
-
-const defaultStructure = [
-  {
-    role: "Wakil",
-    children: [
-      {
-        role: "Sekretaris dan/atau Administrator",
-        children: [
-          { role: "Penanggung Jawab Media" },
-          { role: "Penanggung Jawab Publikasi" },
-          { role: "Penanggung Jawab Akademi" },
-        ],
-      },
-    ],
-  },
-];
-
-function StructureNode({ item }) {
-  return (
-    <div className="org-node-group">
-      <div className="org-node">{item.role}</div>
-
-      {item.children && (
-        <div className="org-children">
-          {item.children.map((child, index) => (
-            <StructureNode key={index} item={child} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+import { useEffect, useState } from "react";
 
 export default function DirectorProfile({
   name,
   title,
   photo,
   bio,
+  organization,
 }) {
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+
+    function handleEscape(event) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    document.addEventListener("keydown", handleEscape);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  const members = Array.isArray(organization) ? organization : [];
+
+  const getMember = (role) =>
+    members.find((person) => person.role === role)?.name || "";
+
+  const getNames = (value) =>
+    (value || "")
+      .split("\n")
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+  const roles = [
+    "Sekretaris / Administrator",
+    "Penanggung Jawab Media",
+    "Penanggung Jawab Publikasi",
+    "Penanggung Jawab Akademi",
+  ];
+
   return (
     <>
-      <button
-        type="button"
-        className="director-profile-trigger"
-        onClick={() => setOpen(true)}
-        aria-label="Lihat profil pimpinan dan struktur organisasi"
-      >
-        {photo ? (
-          <img
-            src={photo}
-            alt={name || "Direktur Aksara Bawana"}
-            className="director-photo"
-          />
-        ) : (
-          <div className="director-photo-placeholder">
-            <span>A.</span>
-            <small>LEADERSHIP</small>
-          </div>
-        )}
+      <div className="hero-director">
+        <button
+          type="button"
+          className="director-profile-trigger"
+          onClick={() => setOpen(true)}
+          aria-label="Lihat profil Direktur Utama"
+        >
+          {photo ? (
+            <img
+              src={photo}
+              alt={name || "Direktur Utama Aksara Bawana"}
+              className="director-photo"
+            />
+          ) : (
+            <div className="director-photo-placeholder">
+              <span>A.</span>
+              <small>LEADERSHIP</small>
+            </div>
+          )}
+        </button>
 
-        <div className="director-caption">
+        <button
+          type="button"
+          className="director-caption director-caption-trigger"
+          onClick={() => setOpen(true)}
+        >
           <span className="director-caption-label">
             LEADERSHIP PROFILE
           </span>
           <h2>{name || "Aksara Bawana"}</h2>
-          <p>{title || "Direktur Utama"}</p>
+          <p>{title}</p>
           <span className="director-profile-hint">
             Lihat profil lengkap ↗
           </span>
-        </div>
-      </button>
+        </button>
+      </div>
 
       {open && (
         <div
           className="director-modal-overlay"
-          onClick={() => setOpen(false)}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setOpen(false);
+          }}
         >
           <section
             className="director-modal"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="director-modal-title"
-            onClick={(event) => event.stopPropagation()}
+            aria-label="Profil Direktur dan struktur organisasi"
           >
             <button
               type="button"
               className="director-modal-close"
               onClick={() => setOpen(false)}
-              aria-label="Tutup profil"
+              aria-label="Tutup"
             >
               ×
             </button>
@@ -101,53 +111,82 @@ export default function DirectorProfile({
               {photo ? (
                 <img
                   src={photo}
-                  alt={name || "Direktur Aksara Bawana"}
+                  alt={name || "Direktur Utama"}
                   className="director-modal-photo"
                 />
               ) : (
-                <div className="director-modal-photo director-modal-photo-placeholder">
+                <div className="director-modal-photo-placeholder">
                   A.
                 </div>
               )}
 
               <div>
                 <span className="section-tag">LEADERSHIP PROFILE</span>
-                <h2 id="director-modal-title">
-                  {name || "Aksara Bawana"}
-                </h2>
+                <h2>{name || "Direktur Utama Aksara Bawana"}</h2>
                 <p>{title || "Direktur Utama"}</p>
               </div>
             </div>
 
             <div className="director-modal-body">
-              <div className="director-bio">
+              <div className="director-bio-section">
                 <span className="section-tag">ABOUT THE LEADER</span>
                 <h3>Profil Pimpinan</h3>
-                <p>
-                  {bio ||
-                    "Biografi pimpinan belum ditambahkan. Informasi profil dapat dilengkapi melalui menu Konten Website pada halaman Admin."}
+                <p className="director-bio-text">
+                  {bio?.trim() ||
+                    "Biografi Direktur Utama belum ditambahkan."}
                 </p>
               </div>
 
-              <div className="director-organization">
-                <span className="section-tag">OUR ORGANIZATION</span>
+              <div className="director-organization-section">
+                <span className="section-tag">ORGANIZATION</span>
                 <h3>Struktur Organisasi</h3>
 
-                <div className="org-chart">
-                  <div className="org-node org-node-director">
-                    <strong>{name || "Pimpinan"}</strong>
-                    <span>Direktur</span>
+                <div className="organization-chart">
+                  <div className="organization-level">
+                    <div className="organization-node organization-director">
+                      <strong>{name || "Nama Direktur"}</strong>
+                      <span>Direktur Utama</span>
+                    </div>
                   </div>
 
-                  <div className="org-connector" />
+                  <div className="organization-connector" />
 
-                  {defaultStructure.map((item, index) => (
-                    <StructureNode key={index} item={item} />
-                  ))}
+                  <div className="organization-level">
+                    <div className="organization-node organization-deputy">
+                      <strong>{getMember("Wakil") || "Belum diisi"}</strong>
+                      <span>Wakil</span>
+                    </div>
+                  </div>
 
-                  <div className="org-members">
-                    <div className="org-node org-node-members">
-                      Anggota
+                  <div className="organization-connector" />
+
+                  <div className="organization-grid">
+                    {roles.map((role) => (
+                      <div className="organization-node" key={role}>
+                        <strong>{getMember(role) || "Belum diisi"}</strong>
+                        <span>{role}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="organization-connector" />
+
+                  <div className="organization-level">
+                    <div className="organization-node organization-members">
+                      <strong>Anggota</strong>
+                      <div className="organization-member-list">
+                        {getNames(getMember("Anggota")).length > 0 ? (
+                          getNames(getMember("Anggota")).map(
+                            (person, index) => (
+                              <span key={`${person}-${index}`}>
+                                {person}
+                              </span>
+                            )
+                          )
+                        ) : (
+                          <span>Belum diisi</span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -155,7 +194,7 @@ export default function DirectorProfile({
             </div>
 
             <div className="director-modal-footer">
-              AKSARA BAWANA — CREATIVE NETWORK
+              AKSARA BAWANA — IDEAS INTO IMPACT.
             </div>
           </section>
         </div>

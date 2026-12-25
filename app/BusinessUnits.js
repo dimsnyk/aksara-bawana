@@ -6,43 +6,76 @@ import { useEffect, useState } from "react";
 const defaultUnits = [
   {
     id: "media",
-    name: "Aksara Bawana Media",
-    summary:
+    number: "01",
+    title: "Aksara Bawana Media",
+    description:
       "Publikasi berita, jurnalistik, dokumentasi, dan ruang informasi untuk setiap gagasan.",
-    description: "",
-    cover_image: "",
+    detail: "",
+    cover: "",
     gallery: [],
   },
   {
     id: "edu",
-    name: "Aksara Bawana Edu",
-    summary:
+    number: "02",
+    title: "Aksara Bawana Edu",
+    description:
       "Mengembangkan pendidikan, literasi, kreativitas, dan ruang belajar yang inspiratif.",
-    description: "",
-    cover_image: "",
+    detail: "",
+    cover: "",
     gallery: [],
   },
   {
     id: "kreatif",
-    name: "Aksara Bawana Kreatif",
-    summary:
+    number: "03",
+    title: "Aksara Bawana Kreatif",
+    description:
       "Menghadirkan layanan kreatif dan kolaborasi untuk kebutuhan komunikasi.",
-    description: "",
-    cover_image: "",
+    detail: "",
+    cover: "",
     gallery: [],
   },
 ];
 
 const symbols = ["✳", "✦", "◈"];
 
+function normalizeUnit(unit, index) {
+  const gallery = Array.isArray(unit.gallery)
+    ? unit.gallery
+        .map((photo) => {
+          if (typeof photo === "string") {
+            return { url: photo, caption: "" };
+          }
+
+          return {
+            url: photo?.url || "",
+            caption: photo?.caption || "",
+          };
+        })
+        .filter((photo) => photo.url)
+    : [];
+
+  return {
+    ...unit,
+    id: unit.id || `unit-${index}`,
+    number: unit.number || String(index + 1).padStart(2, "0"),
+    name: unit.title || unit.name || "Unit Usaha",
+    summary: unit.description || unit.summary || "",
+    description: unit.detail || unit.long_description || "",
+    cover_image: unit.cover || unit.cover_image || "",
+    gallery,
+  };
+}
+
 export default function BusinessUnits({ units }) {
   const [selected, setSelected] = useState(null);
   const [activePhoto, setActivePhoto] = useState("");
 
-  const businessUnits =
+  const sourceUnits =
     Array.isArray(units) && units.length > 0
       ? units
       : defaultUnits;
+
+  const businessUnits = sourceUnits.map(normalizeUnit);
 
   function closeDetail() {
     setSelected(null);
@@ -65,7 +98,9 @@ export default function BusinessUnits({ units }) {
 
   function openDetail(unit) {
     setSelected(unit);
-    setActivePhoto(unit.cover_image || unit.gallery?.[0] || "");
+    setActivePhoto(
+      unit.cover_image || unit.gallery?.[0]?.url || ""
+    );
   }
 
   return (
@@ -75,11 +110,11 @@ export default function BusinessUnits({ units }) {
           <button
             type="button"
             className="service-card business-service-card reveal"
-            key={unit.id || index}
+            key={unit.id}
             onClick={() => openDetail(unit)}
           >
             <div className="card-top">
-              <span>{String(index + 1).padStart(2, "0")}</span>
+              <span>{unit.number}</span>
               <span className="service-symbol">
                 {symbols[index] || "✳"}
               </span>
@@ -87,7 +122,10 @@ export default function BusinessUnits({ units }) {
 
             {unit.cover_image && (
               <div className="business-card-image">
-                <img src={unit.cover_image} alt={unit.name} />
+                <img
+                  src={unit.cover_image}
+                  alt={unit.name}
+                />
               </div>
             )}
 
@@ -131,14 +169,17 @@ export default function BusinessUnits({ units }) {
               </div>
 
               <h2>{selected.name}</h2>
-              <p className="business-modal-summary">
-                {selected.summary}
-              </p>
 
-              {(activePhoto || selected.cover_image) && (
+              {selected.summary && (
+                <p className="business-modal-summary">
+                  {selected.summary}
+                </p>
+              )}
+
+              {activePhoto && (
                 <div className="business-modal-main-image">
                   <img
-                    src={activePhoto || selected.cover_image}
+                    src={activePhoto}
                     alt={selected.name}
                   />
                 </div>
@@ -146,42 +187,46 @@ export default function BusinessUnits({ units }) {
 
               {selected.description && (
                 <div className="business-modal-description">
-                  <span className="section-tag">ABOUT THIS UNIT</span>
+                  <span className="section-tag">
+                    ABOUT THIS UNIT
+                  </span>
                   <p>{selected.description}</p>
                 </div>
               )}
 
-              {Array.isArray(selected.gallery) &&
-                selected.gallery.length > 0 && (
-                  <div className="business-modal-gallery">
-                    <div className="section-tag">
-                      ACTIVITIES / PHOTO GALLERY
-                    </div>
-
-                    <div className="business-gallery-grid">
-                      {selected.gallery.map((photo, index) => (
-                        <button
-                          type="button"
-                          key={`${photo}-${index}`}
-                          className={`business-gallery-photo ${
-                            activePhoto === photo ? "active" : ""
-                          }`}
-                          onClick={() => setActivePhoto(photo)}
-                          aria-label={`Lihat foto kegiatan ${index + 1}`}
-                        >
-                          <img
-                            src={photo}
-                            alt={`${selected.name} kegiatan ${index + 1}`}
-                          />
-                        </button>
-                      ))}
-                    </div>
+              {selected.gallery.length > 0 && (
+                <div className="business-modal-gallery">
+                  <div className="section-tag">
+                    ACTIVITIES / PHOTO GALLERY
                   </div>
-                )}
+
+                  <div className="business-gallery-grid">
+                    {selected.gallery.map((photo, index) => (
+                      <button
+                        type="button"
+                        key={`${photo.url}-${index}`}
+                        className={`business-gallery-photo ${
+                          activePhoto === photo.url ? "active" : ""
+                        }`}
+                        onClick={() => setActivePhoto(photo.url)}
+                        aria-label={`Lihat foto kegiatan ${index + 1}`}
+                      >
+                        <img
+                          src={photo.url}
+                          alt={
+                            photo.caption ||
+                            `${selected.name} kegiatan ${index + 1}`
+                          }
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {!selected.description &&
                 !selected.cover_image &&
-                (!selected.gallery || selected.gallery.length === 0) && (
+                selected.gallery.length === 0 && (
                   <p className="business-modal-empty">
                     Informasi dan dokumentasi unit ini sedang dipersiapkan.
                   </p>

@@ -2,11 +2,18 @@
 "use client";
 
 import { useState } from "react";
+import { createClient } from "@supabase/supabase-js";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+);
 
 export default function RecruitmentSection() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+
   const [form, setForm] = useState({
     full_name: "",
     nik: "",
@@ -59,26 +66,76 @@ export default function RecruitmentSection() {
     setLoading(true);
 
     try {
-      const data = new FormData();
-      data.append("full_name", form.full_name);
-      data.append("nik", form.nik);
-      data.append("education", form.education);
-      data.append("major", form.major);
-      data.append("domicile", form.domicile);
-      data.append("file", form.file);
+      // Tahap 1: Meminta URL unggah yang aman.
+      const uploadResponse = await fetch(
+        "/api/recruitment/upload-url",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            full_name: form.full_name,
+            nik: form.nik,
+            education: form.education,
+            domicile: form.domicile,
+          }),
+        }
+      );
 
+      const uploadResult = await uploadResponse.json();
+
+      if (!uploadResponse.ok) {
+        throw new Error(
+          uploadResult.error || "Gagal menyiapkan unggahan."
+        );
+      }
+
+      // Tahap 2: Mengunggah PDF ke Storage privat.
+      const { error: storageError } = await supabase.storage
+        .from("recruitment-private")
+        .uploadToSignedUrl(
+          uploadResult.path,
+          uploadResult.token,
+          form.file,
+          {
+            contentType: "application/pdf",
+            upsert: false,
+          }
+        );
+
+      if (storageError) {
+        throw new Error("Gagal mengunggah berkas PDF.");
+      }
+
+      // Tahap 3: Menyimpan data pelamar ke database.
       const response = await fetch("/api/recruitment/apply", {
         method: "POST",
-        body: data,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          full_name: form.full_name,
+          nik: form.nik,
+          education: form.education,
+          major: form.major,
+          domicile: form.domicile,
+          file_path: uploadResult.path,
+        }),
       });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "Lamaran gagal dikirim.");
+        throw new Error(
+          result.error || "Lamaran gagal dikirim."
+        );
       }
 
-      setMessage("Lamaran berhasil dikirim. Terima kasih telah bergabung!");
+      setMessage(
+        "Lamaran berhasil dikirim. Terima kasih telah bergabung!"
+      );
+
       setForm({
         full_name: "",
         nik: "",
@@ -90,7 +147,9 @@ export default function RecruitmentSection() {
 
       e.target.reset();
     } catch (error) {
-      setMessage(error.message || "Terjadi kesalahan. Silakan coba lagi.");
+      setMessage(
+        error.message || "Terjadi kesalahan. Silakan coba lagi."
+      );
     } finally {
       setLoading(false);
     }
@@ -100,7 +159,9 @@ export default function RecruitmentSection() {
     <>
       <section className="recruitment-section">
         <div className="recruitment-inner">
-          <span className="recruitment-tag">CAREER & OPPORTUNITY</span>
+          <span className="recruitment-tag">
+            CAREER & OPPORTUNITY
+          </span>
 
           <h2>
             Bertumbuh dan berkarya
@@ -131,7 +192,9 @@ export default function RecruitmentSection() {
         <div
           className="recruitment-overlay"
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget && !loading) setOpen(false);
+            if (e.target === e.currentTarget && !loading) {
+              setOpen(false);
+            }
           }}
         >
           <div
@@ -150,8 +213,14 @@ export default function RecruitmentSection() {
               ×
             </button>
 
-            <span className="recruitment-tag">JOIN OUR TEAM</span>
-            <h2 id="recruitment-title">Formulir Pendaftaran</h2>
+            <span className="recruitment-tag">
+              JOIN OUR TEAM
+            </span>
+
+            <h2 id="recruitment-title">
+              Formulir Pendaftaran
+            </h2>
+
             <p className="recruitment-subtitle">
               Lengkapi informasi berikut untuk mengajukan diri
               bergabung bersama Aksara Bawana.
@@ -190,7 +259,9 @@ export default function RecruitmentSection() {
                   onChange={updateField}
                   required
                 >
-                  <option value="">Pilih pendidikan terakhir</option>
+                  <option value="">
+                    Pilih pendidikan terakhir
+                  </option>
                   <option value="SMA/SMK/MA">SMA / SMK / MA</option>
                   <option value="D1">D1</option>
                   <option value="D2">D2</option>
@@ -238,7 +309,9 @@ export default function RecruitmentSection() {
                   required
                 />
                 <span className="recruitment-file-hint">
-                  {form.file ? form.file.name : "Format PDF · Maksimal 10 MB"}
+                  {form.file
+                    ? form.file.name
+                    : "Format PDF · Maksimal 10 MB"}
                 </span>
               </label>
 
@@ -266,31 +339,37 @@ export default function RecruitmentSection() {
           background: #310d15;
           color: white;
         }
+
         .recruitment-inner {
           max-width: 900px;
           margin: auto;
           text-align: center;
         }
+
         .recruitment-tag {
           color: #d7a7a0;
           font-size: 11px;
           letter-spacing: 3px;
           font-weight: 700;
         }
+
         .recruitment-inner h2 {
           font-size: clamp(34px, 5vw, 58px);
           line-height: 1.12;
           margin: 22px 0;
         }
+
         .recruitment-inner h2 span {
           color: #e4b7a8;
         }
+
         .recruitment-inner p {
           max-width: 650px;
           margin: 0 auto 30px;
           color: #e2d2d2;
           line-height: 1.8;
         }
+
         .recruitment-button,
         .recruitment-submit {
           border: 0;
@@ -301,6 +380,7 @@ export default function RecruitmentSection() {
           cursor: pointer;
           border-radius: 4px;
         }
+
         .recruitment-overlay {
           position: fixed;
           inset: 0;
@@ -312,6 +392,7 @@ export default function RecruitmentSection() {
           padding: 18px;
           overflow-y: auto;
         }
+
         .recruitment-modal {
           position: relative;
           background: white;
@@ -323,6 +404,7 @@ export default function RecruitmentSection() {
           padding: 35px;
           border-radius: 10px;
         }
+
         .recruitment-close {
           position: absolute;
           right: 20px;
@@ -332,26 +414,31 @@ export default function RecruitmentSection() {
           font-size: 30px;
           cursor: pointer;
         }
+
         .recruitment-modal h2 {
           margin: 12px 0 8px;
           font-size: 27px;
         }
+
         .recruitment-subtitle {
           color: #71676a;
           line-height: 1.6;
           margin-bottom: 24px;
           font-size: 14px;
         }
+
         .recruitment-modal form {
           display: grid;
           gap: 17px;
         }
+
         .recruitment-modal label {
           display: grid;
           gap: 8px;
           font-size: 13px;
           font-weight: 650;
         }
+
         .recruitment-modal input,
         .recruitment-modal select {
           width: 100%;
@@ -364,11 +451,13 @@ export default function RecruitmentSection() {
           font: inherit;
           font-weight: 400;
         }
+
         .optional,
         .recruitment-file-hint {
           color: #82777a;
           font-weight: 400;
         }
+
         .recruitment-note {
           background: #e7f7e9;
           color: #17652b;
@@ -378,23 +467,28 @@ export default function RecruitmentSection() {
           font-size: 13px;
           line-height: 1.6;
         }
+
         .recruitment-message {
           margin: 0;
           color: #8a2637;
           font-size: 13px;
         }
+
         .recruitment-submit {
           width: 100%;
           margin-top: 5px;
         }
+
         .recruitment-submit:disabled {
           opacity: 0.6;
           cursor: wait;
         }
+
         @media (max-width: 600px) {
           .recruitment-modal {
             padding: 28px 20px;
           }
+
           .recruitment-section {
             padding: 75px 20px;
           }

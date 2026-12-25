@@ -11,6 +11,7 @@ export default function CustomerServiceWidget() {
   const [token, setToken] = useState("");
   const [name, setName] = useState("");
   const [messages, setMessages] = useState([]);
+  const [noticeMessages, setNoticeMessages] = useState([]);
   const [status, setStatus] = useState("ai");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -88,7 +89,7 @@ export default function CustomerServiceWidget() {
     if (open) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages, open]);
+  }, [messages, noticeMessages, open]);
 
   async function sendMessage(e) {
     e.preventDefault();
@@ -107,6 +108,7 @@ export default function CustomerServiceWidget() {
     setSending(true);
     setError("");
     setMessage("");
+    setNoticeMessages([]);
 
     try {
       const response = await fetch("/api/customer-service/message", {
@@ -127,25 +129,14 @@ export default function CustomerServiceWidget() {
         if (response.status === 503 && result.error) {
           await loadHistory(token, true);
 
-          setMessages((previous) => {
-            const alreadyExists = previous.some(
-              (item) =>
-                item.sender === "ai" &&
-                item.message === result.error
-            );
-
-            if (alreadyExists) return previous;
-
-            return [
-              ...previous,
-              {
-                id: `temporary-${Date.now()}`,
-                sender: "ai",
-                message: result.error,
-                created_at: new Date().toISOString(),
-              },
-            ];
-          });
+          setNoticeMessages([
+            {
+              id: `notice-${Date.now()}`,
+              sender: "ai",
+              message: result.error,
+              created_at: new Date().toISOString(),
+            },
+          ]);
 
           return;
         }
@@ -176,6 +167,7 @@ export default function CustomerServiceWidget() {
 
     setToken(newToken);
     setMessages([]);
+    setNoticeMessages([]);
     setStatus("ai");
     setMessage("");
     setError("");
@@ -245,6 +237,20 @@ export default function CustomerServiceWidget() {
                 }`}
               >
                 <div className={`cs-message-bubble ${item.sender}`}>
+                  {item.message}
+                  <small>
+                    {new Date(item.created_at).toLocaleTimeString("id-ID", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </small>
+                </div>
+              </div>
+            ))}
+
+            {noticeMessages.map((item) => (
+              <div className="cs-message-row support" key={item.id}>
+                <div className="cs-message-bubble ai">
                   {item.message}
                   <small>
                     {new Date(item.created_at).toLocaleTimeString("id-ID", {

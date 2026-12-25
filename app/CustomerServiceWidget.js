@@ -98,7 +98,9 @@ export default function CustomerServiceWidget() {
     if (!text || !token || sending) return;
 
     if (status === "closed") {
-      setError("Percakapan sudah ditutup. Mulai percakapan baru untuk mengirim pesan.");
+      setError(
+        "Percakapan sudah ditutup. Mulai percakapan baru untuk mengirim pesan."
+      );
       return;
     }
 
@@ -122,6 +124,32 @@ export default function CustomerServiceWidget() {
       const result = await response.json();
 
       if (!response.ok) {
+        if (response.status === 503 && result.error) {
+          await loadHistory(token, true);
+
+          setMessages((previous) => {
+            const alreadyExists = previous.some(
+              (item) =>
+                item.sender === "ai" &&
+                item.message === result.error
+            );
+
+            if (alreadyExists) return previous;
+
+            return [
+              ...previous,
+              {
+                id: `temporary-${Date.now()}`,
+                sender: "ai",
+                message: result.error,
+                created_at: new Date().toISOString(),
+              },
+            ];
+          });
+
+          return;
+        }
+
         throw new Error(result.error || "Pesan gagal dikirim.");
       }
 

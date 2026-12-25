@@ -53,12 +53,12 @@ export default function DirectorProfile({
           type="button"
           className="director-profile-trigger"
           onClick={() => setOpen(true)}
-          aria-label="Lihat profil Direktur Utama"
+          aria-label="Lihat profil Pimpinan / Direktur"
         >
           {photo ? (
             <img
               src={photo}
-              alt={name || "Direktur Utama Aksara Bawana"}
+              alt={name || "Pimpinan / Direktur Aksara Bawana"}
               className="director-photo"
             />
           ) : (
@@ -116,7 +116,7 @@ export default function DirectorProfile({
             }}
             role="dialog"
             aria-modal="true"
-            aria-label="Profil Direktur dan struktur organisasi"
+            aria-label="Profil Pimpinan dan struktur organisasi"
           >
             <button
               type="button"
@@ -131,7 +131,7 @@ export default function DirectorProfile({
               {photo ? (
                 <img
                   src={photo}
-                  alt={name || "Direktur Utama"}
+                  alt={name || "Pimpinan / Direktur"}
                   className="director-modal-photo"
                 />
               ) : (
@@ -142,8 +142,8 @@ export default function DirectorProfile({
 
               <div>
                 <span className="section-tag">LEADERSHIP PROFILE</span>
-                <h2>{name || "Direktur Utama Aksara Bawana"}</h2>
-                <p>{title || "Direktur Utama"}</p>
+                <h2>{name || "Pimpinan / Direktur Aksara Bawana"}</h2>
+                <p>{title || "Pimpinan / Direktur"}</p>
               </div>
             </div>
 
@@ -153,7 +153,7 @@ export default function DirectorProfile({
                 <h3>Profil Pimpinan</h3>
                 <p className="director-bio-text">
                   {bio?.trim() ||
-                    "Biografi Direktur Utama belum ditambahkan."}
+                    "Biografi Pimpinan / Direktur belum ditambahkan."}
                 </p>
               </div>
 
@@ -164,8 +164,10 @@ export default function DirectorProfile({
                 <div className="organization-chart">
                   <div className="organization-level">
                     <div className="organization-node organization-director">
-                      <strong>{name || "Nama Direktur"}</strong>
-                      <span>Direktur Utama</span>
+                      <strong>
+                        M. Dimas Alhamdani., S.Pd., MOS
+                      </strong>
+                      <span>Pimpinan / Direktur</span>
                     </div>
                   </div>
 

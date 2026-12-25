@@ -5,6 +5,7 @@ import VisitorContactForm from "./VisitorContactForm";
 import BusinessUnits from "./BusinessUnits";
 import DirectorProfile from "./DirectorProfile";
 import NewsPopup from "./NewsPopup";
+import RecruitmentSection from "./RecruitmentSection";
 
 export const dynamic = "force-dynamic";
 
@@ -369,6 +370,8 @@ export default async function Home() {
         </section>
 
         <VisitorContactForm />
+
+        <RecruitmentSection />
 
         <footer className="footer reveal">
           <a className="brand footer-brand" href="/">

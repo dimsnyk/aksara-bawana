@@ -2727,3 +2727,383 @@ a {
     width: 100%;
   }
 }
+
+/* =========================================
+   AKSARA BAWANA - INTERACTIVE BUSINESS UNITS
+========================================= */
+
+.business-service-card {
+  width: 100%;
+  border: 1px solid rgba(130, 35, 48, 0.15);
+  background: #fffaf7;
+  color: #32151a;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.35s ease, box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.business-service-card:hover {
+  transform: translateY(-9px);
+  border-color: #a52a3b;
+  box-shadow: 0 22px 50px rgba(74, 12, 24, 0.13);
+}
+
+.business-service-card h3 {
+  margin-top: 22px;
+}
+
+.business-card-image {
+  width: 100%;
+  height: 190px;
+  margin-top: 18px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #eadfe0;
+}
+
+.business-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.business-service-card:hover .business-card-image img {
+  transform: scale(1.06);
+}
+
+.business-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  color: #a52a3b;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.business-card-link span {
+  font-size: 20px;
+  transition: transform 0.3s ease;
+}
+
+.business-service-card:hover .business-card-link span {
+  transform: translate(4px, -4px);
+}
+
+/* POPUP BACKDROP */
+
+.business-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: rgba(20, 5, 9, 0.82);
+  backdrop-filter: blur(10px);
+  animation: businessFadeIn 0.25s ease;
+}
+
+/* POPUP PANEL */
+
+.business-modal {
+  position: relative;
+  width: min(900px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fffaf7;
+  color: #32151a;
+  border-radius: 22px;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.35);
+  animation: businessModalIn 0.35s ease;
+}
+
+.business-modal-content {
+  padding: 48px;
+}
+
+.business-modal-close {
+  position: sticky;
+  top: 16px;
+  float: right;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  margin: 16px 16px -58px 0;
+  border: 0;
+  border-radius: 50%;
+  background: #8f1f31;
+  color: white;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.business-modal-close:hover {
+  background: #bd3045;
+  transform: rotate(90deg);
+}
+
+.business-modal-label {
+  color: #a52a3b;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.17em;
+  margin-bottom: 16px;
+}
+
+.business-modal-content h2 {
+  max-width: 700px;
+  margin: 0 0 14px;
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.12;
+  font-weight: 900;
+}
+
+.business-modal-summary {
+  max-width: 650px;
+  margin-bottom: 28px;
+  color: #76666a;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.business-modal-main-image {
+  width: 100%;
+  height: 360px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #eadfe0;
+  margin-bottom: 32px;
+}
+
+.business-modal-main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.business-modal-description {
+  padding: 8px 0 28px;
+}
+
+.business-modal-description p {
+  color: #554449;
+  font-size: 15px;
+  line-height: 1.95;
+  white-space: pre-line;
+  margin-top: 15px;
+}
+
+.business-modal-gallery {
+  padding-top: 26px;
+  border-top: 1px solid rgba(130, 35, 48, 0.15);
+}
+
+.business-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-top: 20px;
+}
+
+.business-gallery-photo {
+  padding: 0;
+  height: 150px;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background: #eadfe0;
+  cursor: pointer;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.business-gallery-photo:hover {
+  transform: translateY(-4px);
+}
+
+.business-gallery-photo.active {
+  border-color: #a52a3b;
+}
+
+.business-gallery-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.business-modal-empty {
+  padding: 20px;
+  background: #f5e9e9;
+  border-radius: 12px;
+  color: #79515a;
+}
+
+.business-modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-top: 26px;
+  margin-top: 30px;
+  border-top: 1px solid rgba(130, 35, 48, 0.15);
+}
+
+.business-modal-footer span {
+  color: #a52a3b;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+}
+
+.business-modal-footer button {
+  border: 0;
+  border-radius: 50px;
+  padding: 13px 22px;
+  background: #8f1f31;
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.business-modal-footer button:hover {
+  background: #bd3045;
+}
+
+/* ADMIN BUSINESS UNIT GALLERY */
+
+.business-unit-admin-list {
+  display: grid;
+  gap: 25px;
+  margin-bottom: 35px;
+}
+
+.business-unit-admin {
+  padding: 25px;
+  border: 1px solid rgba(130, 35, 48, 0.16);
+  border-radius: 16px;
+  background: #fffaf7;
+}
+
+.business-unit-admin-heading {
+  margin-bottom: 22px;
+}
+
+.business-unit-admin-heading span {
+  color: #a52a3b;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+}
+
+.business-unit-admin-heading h3 {
+  margin-top: 7px;
+  color: #32151a;
+  font-size: 22px;
+}
+
+.business-gallery-admin {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.business-gallery-admin-item {
+  overflow: hidden;
+  border: 1px solid #eadfe0;
+  border-radius: 12px;
+  background: white;
+}
+
+.business-gallery-admin-item img {
+  width: 100%;
+  height: 115px;
+  display: block;
+  object-fit: cover;
+}
+
+.business-gallery-admin-item button {
+  width: 100%;
+  border: 0;
+  padding: 9px;
+  background: #8f1f31;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.business-gallery-admin-item button:hover {
+  background: #bd3045;
+}
+
+/* ANIMATIONS */
+
+@keyframes businessFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes businessModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .business-modal-backdrop {
+    padding: 10px;
+  }
+
+  .business-modal {
+    max-height: 94vh;
+    border-radius: 16px;
+  }
+
+  .business-modal-content {
+    padding: 30px 20px;
+  }
+
+  .business-modal-main-image {
+    height: 230px;
+  }
+
+  .business-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .business-gallery-photo {
+    height: 125px;
+  }
+
+  .business-modal-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .business-unit-admin {
+    padding: 17px;
+  }
+
+  .business-card-image {
+    height: 165px;
+  }
+}

@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import ScrollReveal from "./ScrollReveal";
 import VisitorContactForm from "./VisitorContactForm";
 import BusinessUnits from "./BusinessUnits";
+import DirectorProfile from "./DirectorProfile";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,7 @@ export default async function Home() {
   const news = newsData || [];
 
   const slogan = content.slogan || "Setiap Gagasan Punya Ruang.";
+
   const description =
     content.description ||
     "Kami merangkai ide, menghadirkan cerita, dan membangun kolaborasi melalui media, pendidikan, serta kreativitas.";
@@ -53,9 +55,13 @@ export default async function Home() {
 
   const email = content.contact_email || "aksarabawana@gmail.com";
   const logo = content.logo_url || "";
+
   const directorName = content.director_name || "";
   const directorTitle = content.director_title || "Direktur Utama";
   const directorPhoto = content.director_photo || "";
+  const directorBio = content.director_bio || "";
+  const organizationStructure = content.organization_structure || [];
+
   const heroBackground = content.hero_background || "";
 
   const ecosystemTitle =
@@ -71,11 +77,18 @@ export default async function Home() {
         <header className="navbar">
           <a className="brand" href="/">
             {logo ? (
-              <img src={logo} alt="Logo Aksara Bawana" className="navbar-logo" />
+              <img
+                src={logo}
+                alt="Logo Aksara Bawana"
+                className="navbar-logo"
+              />
             ) : (
               <span className="brand-mark">A.</span>
             )}
-            <span>AKSARA <b>BAWANA</b></span>
+
+            <span>
+              AKSARA <b>BAWANA</b>
+            </span>
           </a>
 
           <nav>
@@ -118,6 +131,7 @@ export default async function Home() {
               <a href="#layanan" className="primary-button">
                 Jelajahi Kami <span>↗</span>
               </a>
+
               <a href="#tentang" className="secondary-button">
                 Kenali Aksara Bawana
               </a>
@@ -129,28 +143,13 @@ export default async function Home() {
             </div>
           </div>
 
-          <div className="hero-director">
-            {directorPhoto ? (
-              <img
-                src={directorPhoto}
-                alt={directorName || "Direktur Utama Aksara Bawana"}
-                className="director-photo"
-              />
-            ) : (
-              <div className="director-photo-placeholder">
-                <span>A.</span>
-                <small>LEADERSHIP</small>
-              </div>
-            )}
-
-            <div className="director-caption">
-              <span className="director-caption-label">
-                LEADERSHIP PROFILE
-              </span>
-              <h2>{directorName || "Aksara Bawana"}</h2>
-              <p>{directorTitle}</p>
-            </div>
-          </div>
+          <DirectorProfile
+            name={directorName}
+            title={directorTitle}
+            photo={directorPhoto}
+            bio={directorBio}
+            organization={organizationStructure}
+          />
 
           <div className="hero-side-text">
             AKSARA BAWANA — CREATIVE NETWORK
@@ -159,13 +158,16 @@ export default async function Home() {
 
         <section className="intro reveal" id="tentang">
           <div className="section-tag">01 / WHO WE ARE</div>
+
           <div>
             <h2>
               Bukan sekadar kemitraan.
               <br />
               Kami adalah <span>ruang kemungkinan.</span>
             </h2>
+
             <p>{about}</p>
+
             <a href="#komunikasi" className="text-link">
               Mari berkolaborasi <span>↗</span>
             </a>
@@ -198,6 +200,7 @@ export default async function Home() {
               <div className="section-tag">02 / WHAT WE DO</div>
               <h2>{ecosystemTitle}</h2>
             </div>
+
             <p>{ecosystemDescription}</p>
           </div>
 
@@ -208,14 +211,17 @@ export default async function Home() {
           <div className="hot-news-heading">
             <div>
               <div className="section-tag">03 / LATEST STORIES</div>
+
               <h2>
                 AB'S <span>HOT NEWS.</span>
               </h2>
+
               <p>
                 Cerita, informasi, dan berbagai gagasan terbaru
                 dari ruang publikasi Aksara Bawana.
               </p>
             </div>
+
             <span className="hot-news-label">THE NEWSROOM</span>
           </div>
 
@@ -237,16 +243,19 @@ export default async function Home() {
                   <div className="hot-news-card-content">
                     <div className="hot-news-meta">
                       <span>{item.category || "Berita"}</span>
+
                       <span>
                         {formatDate(item.published_at || item.created_at)}
                       </span>
                     </div>
 
                     <h3>{item.title}</h3>
+
                     <p>
                       {item.excerpt ||
                         "Baca informasi dan cerita terbaru dari Aksara Bawana."}
                     </p>
+
                     <div className="hot-news-author">
                       {item.author || "Redaksi Aksara Bawana"}
                     </div>
@@ -268,9 +277,11 @@ export default async function Home() {
 
         <section className="partnership-document reveal" id="surat-kerjasama">
           <div className="section-tag">04 / PARTNERSHIP DOCUMENT</div>
+
           <h2>
             {content.partnership_title || "Jalin Kerja Sama Bersama Kami"}
           </h2>
+
           <p>
             {content.partnership_description ||
               "Unduh dokumen resmi permohonan kerja sama Aksara Bawana."}
@@ -294,11 +305,14 @@ export default async function Home() {
 
         <section className="statement reveal">
           <div className="statement-shape">✳</div>
+
           <div className="section-tag">05 / OUR BELIEF</div>
+
           <h2>
             Gagasan tidak seharusnya berhenti
             <span> hanya menjadi gagasan.</span>
           </h2>
+
           <p>
             Kami percaya bahwa kolaborasi adalah awal
             dari sesuatu yang lebih besar.
@@ -307,11 +321,13 @@ export default async function Home() {
 
         <section className="contact reveal" id="kolaborasi">
           <div className="section-tag">06 / LET'S WORK TOGETHER</div>
+
           <h2>
             Punya ide?
             <br />
             <span>Mari wujudkan bersama.</span>
           </h2>
+
           <p>
             Setiap kolaborasi dimulai dari sebuah percakapan.
             Kami siap mendengar gagasanmu.
@@ -323,8 +339,13 @@ export default async function Home() {
 
           <div className="contact-details">
             <p>Email: {email}</p>
-            {content.contact_phone && <p>WhatsApp: {content.contact_phone}</p>}
+
+            {content.contact_phone && (
+              <p>WhatsApp: {content.contact_phone}</p>
+            )}
+
             {content.instagram && <p>Instagram: {content.instagram}</p>}
+
             {content.tiktok && <p>TikTok: {content.tiktok}</p>}
           </div>
         </section>
@@ -334,16 +355,24 @@ export default async function Home() {
         <footer className="footer reveal">
           <a className="brand footer-brand" href="/">
             {logo ? (
-              <img src={logo} alt="Logo Aksara Bawana" className="navbar-logo" />
+              <img
+                src={logo}
+                alt="Logo Aksara Bawana"
+                className="navbar-logo"
+              />
             ) : (
               <span className="brand-mark">A.</span>
             )}
-            <span>AKSARA <b>BAWANA</b></span>
+
+            <span>
+              AKSARA <b>BAWANA</b>
+            </span>
           </a>
 
           <p>
             Ideas into impact. © {new Date().getFullYear()} Aksara Bawana.
           </p>
+
           <a href="#beranda">Kembali ke atas ↑</a>
         </footer>
       </main>

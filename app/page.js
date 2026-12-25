@@ -2,6 +2,7 @@
 import { createClient } from "@supabase/supabase-js";
 import ScrollReveal from "./ScrollReveal";
 import VisitorContactForm from "./VisitorContactForm";
+import BusinessUnits from "./BusinessUnits";
 
 export const dynamic = "force-dynamic";
 
@@ -9,30 +10,6 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
-
-const services = [
-  {
-    number: "01",
-    title: "Aksara Bawana Media",
-    description:
-      "Publikasi berita, jurnalistik, dokumentasi, dan ruang informasi untuk setiap gagasan.",
-    symbol: "✳",
-  },
-  {
-    number: "02",
-    title: "Aksara Bawana Edu",
-    description:
-      "Mengembangkan pendidikan, literasi, kreativitas, dan ruang belajar yang inspiratif.",
-    symbol: "✦",
-  },
-  {
-    number: "03",
-    title: "Aksara Bawana Kreatif",
-    description:
-      "Menghadirkan layanan kreatif dan kolaborasi untuk kebutuhan komunikasi.",
-    symbol: "◈",
-  },
-];
 
 function formatDate(value) {
   if (!value) return "";
@@ -224,24 +201,7 @@ export default async function Home() {
             <p>{ecosystemDescription}</p>
           </div>
 
-          <div className="service-grid">
-            {services.map((service) => (
-              <article className="service-card reveal" key={service.number}>
-                <div className="card-top">
-                  <span>{service.number}</span>
-                  <span className="service-symbol">{service.symbol}</span>
-                </div>
-                <h3>{service.title}</h3>
-                <p>{service.description}</p>
-                <a
-                  href="#komunikasi"
-                  aria-label={`Informasi ${service.title}`}
-                >
-                  ↗
-                </a>
-              </article>
-            ))}
-          </div>
+          <BusinessUnits units={content.business_units} />
         </section>
 
         <section className="hot-news reveal" id="berita">

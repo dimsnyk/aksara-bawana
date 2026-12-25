@@ -4778,3 +4778,85 @@ a {
     font-size: 9px;
   }
 }
+
+/* =========================================
+   FIX SIDEBAR ADMIN — AKSARA BAWANA
+========================================= */
+
+.dashboard-sidebar {
+  width: 270px;
+  min-width: 270px;
+  min-height: 100vh;
+  padding: 30px 20px;
+  background: var(--red-dark, #671426);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.dashboard-nav-label {
+  display: block;
+  margin: 0 0 15px 12px;
+  color: #c99ca8;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.dashboard-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dashboard-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px;
+  color: #e9cbd2;
+  border-radius: 12px;
+  font-size: 12px;
+  text-decoration: none;
+  transition: .2s ease;
+}
+
+.dashboard-nav a:hover,
+.dashboard-nav a.active {
+  background: rgba(255,255,255,.15);
+  color: #fff;
+}
+
+.dashboard-logout {
+  display: block;
+  width: 100%;
+  min-height: 43px;
+  margin-top: auto;
+  padding: 12px;
+  background: rgba(255,255,255,.1);
+  color: white;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.dashboard-logout:hover {
+  background: var(--coral, #d85b68);
+}
+
+@media (max-width: 600px) {
+  .dashboard-sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+  }
+
+  .dashboard-nav {
+    width: 100%;
+  }
+}

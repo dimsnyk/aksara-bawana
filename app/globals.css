@@ -4860,3 +4860,21 @@ a {
     width: 100%;
   }
 }
+
+/* FIX SIDEBAR ADMIN SAAT HALAMAN DI-SCROLL */
+
+@media (min-width: 601px) {
+  .dashboard-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 100vh;
+    align-self: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .dashboard-main {
+    min-width: 0;
+  }
+}

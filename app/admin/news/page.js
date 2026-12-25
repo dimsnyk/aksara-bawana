@@ -21,6 +21,9 @@ const initialForm = {
   status: "draft",
 };
 
+const STORAGE_BUCKET = "aksara-bawana-assets";
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+
 function createSlug(value) {
   return value
     .toLowerCase()
@@ -40,12 +43,21 @@ function formatDate(value) {
   });
 }
 
+function safeFileName(name) {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9.-]/g, "-")
+    .replace(/-+/g, "-");
+}
+
 export default function AdminNews() {
   const router = useRouter();
 
   const [news, setNews] = useState([]);
   const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
@@ -68,6 +80,18 @@ export default function AdminNews() {
 
     initialize();
   }, [router]);
+
+  useEffect(() => {
+    if (!selectedFile) {
+      setPreviewUrl("");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setPreviewUrl(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedFile]);
 
   async function loadNews() {
     setLoading(true);
@@ -113,7 +137,8 @@ export default function AdminNews() {
   ).length;
 
   function openNewForm() {
-    setForm(initialForm);
+    setForm({ ...initialForm });
+    setSelectedFile(null);
     setEditingId(null);
     setError("");
     setNotice("");
@@ -131,6 +156,7 @@ export default function AdminNews() {
       status: item.status || "draft",
     });
 
+    setSelectedFile(null);
     setEditingId(item.id);
     setError("");
     setNotice("");
@@ -142,7 +168,8 @@ export default function AdminNews() {
   function closeForm() {
     setShowForm(false);
     setEditingId(null);
-    setForm(initialForm);
+    setForm({ ...initialForm });
+    setSelectedFile(null);
     setError("");
   }
 
@@ -153,6 +180,74 @@ export default function AdminNews() {
     }));
   }
 
+  function handleFileChange(e) {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Format foto harus JPG, PNG, atau WebP.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError("Ukuran foto maksimal 10 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setError("");
+    setSelectedFile(file);
+  }
+
+  function removePhoto() {
+    setSelectedFile(null);
+    setForm((previous) => ({
+      ...previous,
+      cover_image: "",
+    }));
+
+    const input = document.getElementById("news-cover-upload");
+    if (input) input.value = "";
+  }
+
+  async function uploadCoverImage(file) {
+    const fileName = safeFileName(file.name);
+    const uniqueName = `${Date.now()}-${crypto.randomUUID()}-${fileName}`;
+    const filePath = `news/${uniqueName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(STORAGE_BUCKET)
+      .upload(filePath, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type,
+      });
+
+    if (uploadError) {
+      throw new Error(
+        "Gagal mengunggah foto: " + uploadError.message
+      );
+    }
+
+    const { data } = supabase.storage
+      .from(STORAGE_BUCKET)
+      .getPublicUrl(filePath);
+
+    if (!data?.publicUrl) {
+      throw new Error("URL foto tidak berhasil dibuat.");
+    }
+
+    return data.publicUrl;
+  }
+
   async function handleSave(e) {
     e.preventDefault();
 
@@ -160,49 +255,68 @@ export default function AdminNews() {
     setError("");
     setNotice("");
 
-    const payload = {
-      title: form.title.trim(),
-      excerpt: form.excerpt.trim(),
-      category: form.category.trim(),
-      author: form.author.trim(),
-      cover_image: form.cover_image.trim(),
-      body: form.body.trim(),
-      status: form.status,
-      slug: createSlug(form.title),
-      published_at:
-        form.status === "published"
-          ? new Date().toISOString()
-          : null,
-    };
+    try {
+      let imageUrl = form.cover_image;
 
-    const result = editingId
-      ? await supabase
-          .from("news")
-          .update(payload)
-          .eq("id", editingId)
-      : await supabase
-          .from("news")
-          .insert([payload]);
+      // Upload foto baru jika admin memilih foto.
+      if (selectedFile) {
+        imageUrl = await uploadCoverImage(selectedFile);
+      }
 
-    if (result.error) {
-      setError("Gagal menyimpan berita: " + result.error.message);
+      const existingArticle = editingId
+        ? news.find((item) => item.id === editingId)
+        : null;
+
+      const payload = {
+        title: form.title.trim(),
+        excerpt: form.excerpt.trim(),
+        category: form.category.trim(),
+        author: form.author.trim(),
+        cover_image: imageUrl,
+        body: form.body.trim(),
+        status: form.status,
+        slug: createSlug(form.title),
+        published_at:
+          form.status === "published"
+            ? existingArticle?.published_at ||
+              new Date().toISOString()
+            : null,
+      };
+
+      const result = editingId
+        ? await supabase
+            .from("news")
+            .update(payload)
+            .eq("id", editingId)
+        : await supabase
+            .from("news")
+            .insert([payload]);
+
+      if (result.error) {
+        throw new Error(
+          "Gagal menyimpan berita: " + result.error.message
+        );
+      }
+
+      await loadNews();
+
+      setShowForm(false);
+      setEditingId(null);
+      setForm({ ...initialForm });
+      setSelectedFile(null);
+
+      setNotice(
+        editingId
+          ? "Berita berhasil diperbarui."
+          : "Berita berhasil ditambahkan."
+      );
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setError(err.message || "Terjadi kesalahan saat menyimpan berita.");
+    } finally {
       setSaving(false);
-      return;
     }
-
-    await loadNews();
-
-    setSaving(false);
-    setShowForm(false);
-    setEditingId(null);
-    setForm(initialForm);
-    setNotice(
-      editingId
-        ? "Berita berhasil diperbarui."
-        : "Berita berhasil ditambahkan."
-    );
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function handleDelete(id) {
@@ -231,6 +345,8 @@ export default function AdminNews() {
 
     setNotice("Berita berhasil dihapus.");
   }
+
+  const displayedImage = previewUrl || form.cover_image;
 
   return (
     <div className="dashboard-layout">
@@ -444,27 +560,59 @@ export default function AdminNews() {
                   </div>
 
                   <div className="news-form-field full">
-                    <label>URL Gambar Sampul</label>
-                    <input
-                      type="url"
-                      value={form.cover_image}
-                      onChange={(e) =>
-                        updateField("cover_image", e.target.value)
-                      }
-                      placeholder="https://alamat-gambar.com/foto.jpg"
-                    />
+                    <label>Foto Sampul Berita</label>
 
-                    {form.cover_image && (
-                      <div className="news-image-preview">
-                        <img
-                          src={form.cover_image}
-                          alt="Pratinjau sampul"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
-                        />
+                    <div className="news-upload-box">
+                      {displayedImage ? (
+                        <div className="news-image-preview">
+                          <img
+                            src={displayedImage}
+                            alt="Pratinjau foto sampul"
+                          />
+                        </div>
+                      ) : (
+                        <div className="news-upload-placeholder">
+                          <span className="news-upload-icon">＋</span>
+                          <strong>Belum ada foto dipilih</strong>
+                          <small>
+                            JPG, PNG, atau WebP · Maksimal 10 MB
+                          </small>
+                        </div>
+                      )}
+
+                      <div className="news-upload-actions">
+                        <label
+                          htmlFor="news-cover-upload"
+                          className="news-upload-button"
+                        >
+                          {displayedImage ? "Ganti Foto" : "Pilih Foto"}
+                        </label>
+
+                        {displayedImage && (
+                          <button
+                            type="button"
+                            className="news-remove-photo"
+                            onClick={removePhoto}
+                          >
+                            Hapus Foto
+                          </button>
+                        )}
                       </div>
-                    )}
+
+                      <input
+                        id="news-cover-upload"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleFileChange}
+                        hidden
+                      />
+
+                      {selectedFile && (
+                        <small className="news-selected-file">
+                          Foto dipilih: {selectedFile.name}
+                        </small>
+                      )}
+                    </div>
                   </div>
 
                   <div className="news-form-field full">
@@ -512,7 +660,7 @@ export default function AdminNews() {
                     disabled={saving}
                   >
                     {saving
-                      ? "Menyimpan..."
+                      ? "Mengunggah dan Menyimpan..."
                       : editingId
                         ? "Simpan Perubahan"
                         : "Simpan Berita"}
@@ -599,7 +747,9 @@ export default function AdminNews() {
 
                             <div>
                               <strong>{item.title}</strong>
-                              <small>{item.author || "Aksara Bawana"}</small>
+                              <small>
+                                {item.author || "Aksara Bawana"}
+                              </small>
                             </div>
                           </div>
                         </td>

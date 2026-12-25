@@ -16,6 +16,7 @@ const menus = [
   { icon: "▤", label: "Kelola Berita", href: "/admin/news" },
   { icon: "◫", label: "Konten Website", href: "/admin/content" },
   { icon: "✉", label: "Pesan Masuk", href: "/admin/messages" },
+  { icon: "♙", label: "Recruitment", href: "/admin/recruitment" },
   { icon: "◉", label: "Customer Service", href: "/admin/customer-service" },
 ];
 
@@ -166,9 +167,7 @@ export default function AdminDashboard() {
                 AKSARA BAWANA CMS
               </span>
 
-              <h2>
-                Selamat datang kembali.
-              </h2>
+              <h2>Selamat datang kembali.</h2>
 
               <p>
                 Semua yang kamu butuhkan untuk mengelola Aksara Bawana,
@@ -310,6 +309,18 @@ export default function AdminDashboard() {
                 <strong>Pesan Pengunjung</strong>
                 <small>
                   Periksa pesan, pertanyaan, dan komunikasi masuk.
+                </small>
+                <b>↗</b>
+              </Link>
+
+              <Link
+                href="/admin/recruitment"
+                className="dashboard-quick-link"
+              >
+                <span className="dashboard-quick-icon red">♙</span>
+                <strong>Recruitment</strong>
+                <small>
+                  Kelola pendaftaran dan berkas calon anggota Aksara Bawana.
                 </small>
                 <b>↗</b>
               </Link>

@@ -55,6 +55,15 @@ export default async function BeritaPage() {
   const featured = news[0];
   const remainingNews = news.slice(1);
 
+  const heroStyle = logoUrl
+    ? {
+        backgroundImage: `linear-gradient(90deg, rgba(25, 8, 12, 0.96) 0%, rgba(25, 8, 12, 0.82) 55%, rgba(25, 8, 12, 0.58) 100%), url("${logoUrl}")`,
+        backgroundSize: "cover, min(75vw, 950px) auto",
+        backgroundPosition: "center, right top",
+        backgroundRepeat: "no-repeat",
+      }
+    : {};
+
   return (
     <main className="ab-news-page">
       <header className="ab-news-nav">
@@ -80,7 +89,10 @@ export default async function BeritaPage() {
         </Link>
       </header>
 
-      <section className="ab-news-hero">
+      <section
+        className="ab-news-hero"
+        style={heroStyle}
+      >
         <div className="ab-news-hero-content">
           <div className="ab-news-overline">
             <span className="ab-news-live-dot" />

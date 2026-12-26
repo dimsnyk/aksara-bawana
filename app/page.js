@@ -330,10 +330,10 @@ export default async function Home() {
             position: "relative",
             overflow: "hidden",
             backgroundImage: logo
-              ? `linear-gradient(rgba(255,255,255,0.88), rgba(255,255,255,0.92)), url("${logo}")`
+              ? `linear-gradient(rgba(255,255,255,0.58), rgba(255,255,255,0.68)), url("${logo}")`
               : "none",
             backgroundSize: logo
-              ? "100% 100%, min(75vw, 950px) auto"
+              ? "100% 100%, min(115vw, 1500px) auto"
               : "auto",
             backgroundPosition: "center, right top",
             backgroundRepeat: "no-repeat",

@@ -198,8 +198,39 @@ export default async function Home() {
             <a href="#kontak-kami">Kontak Kami</a>
           </nav>
 
-          <a href="/admin" className="login-button">
-            Login Admin <span>↗</span>
+          <a
+            href="/admin"
+            className="admin-logo-link"
+            aria-label="Login Admin"
+            title="Login Admin"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "44px",
+              height: "44px",
+              flexShrink: 0,
+              overflow: "hidden",
+            }}
+          >
+            {logo ? (
+              <img
+                src={logo}
+                alt="Admin"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                }}
+              />
+            ) : (
+              <span
+                className="brand-mark"
+                style={{ fontSize: "28px" }}
+              >
+                A.
+              </span>
+            )}
           </a>
         </header>
 

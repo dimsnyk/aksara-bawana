@@ -6532,3 +6532,194 @@ a {
     color: #fff;
   }
 }
+/* ===== CONTACT HIGHLIGHT ===== */
+
+.contact-highlight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 110px 8%;
+  background: #101b35;
+  color: #fff;
+}
+
+.contact-highlight .contact-glow {
+  position: absolute;
+  z-index: -1;
+  width: 500px;
+  height: 500px;
+  top: -180px;
+  right: -100px;
+  border-radius: 50%;
+  background: rgba(213, 164, 91, 0.13);
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+.contact-highlight .section-tag {
+  color: #d5a45b;
+  letter-spacing: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.contact-heading {
+  max-width: 750px;
+  margin: 35px 0 55px;
+}
+
+.contact-eyebrow {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: #d5a45b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.contact-heading h2 {
+  margin: 0;
+  font-size: clamp(38px, 6vw, 76px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+}
+
+.contact-heading h2 span {
+  color: #d5a45b;
+}
+
+.contact-heading p {
+  max-width: 530px;
+  margin-top: 24px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.contact-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 1000px;
+}
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+  padding: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.055);
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.3s ease, background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.contact-card:hover {
+  transform: translateY(-6px);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: #d5a45b;
+}
+
+.contact-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+}
+
+.email-icon {
+  background: rgba(213, 164, 91, 0.16);
+  color: #e8bd7b;
+}
+
+.whatsapp-icon {
+  background: rgba(37, 211, 102, 0.15);
+  color: #25d366;
+}
+
+.instagram-icon {
+  background: rgba(225, 48, 108, 0.15);
+  color: #f36b9a;
+}
+
+.tiktok-icon {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.contact-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+
+.contact-card span {
+  color: #d5a45b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.contact-card strong {
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+
+.contact-card small {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+}
+
+.contact-bottom-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 65px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 640px) {
+  .contact-highlight {
+    padding: 75px 6%;
+  }
+
+  .contact-heading {
+    margin: 28px 0 35px;
+  }
+
+  .contact-cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .contact-card {
+    padding: 19px;
+  }
+
+  .contact-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .contact-card strong {
+    font-size: 14px;
+  }
+
+  .contact-bottom-line {
+    margin-top: 40px;
+    font-size: 8px;
+  }
+}

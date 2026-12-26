@@ -326,6 +326,18 @@ export default async function Home() {
         <section
           className="hot-news hot-news-editorial reveal"
           id="berita"
+          style={{
+            position: "relative",
+            overflow: "hidden",
+            backgroundImage: logo
+              ? `linear-gradient(rgba(255,255,255,0.88), rgba(255,255,255,0.92)), url("${logo}")`
+              : "none",
+            backgroundSize: logo
+              ? "100% 100%, min(75vw, 950px) auto"
+              : "auto",
+            backgroundPosition: "center, right top",
+            backgroundRepeat: "no-repeat",
+          }}
         >
           <div className="hot-news-rule">
             <span>AB / NEWSROOM</span>

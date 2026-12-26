@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -78,12 +79,6 @@ async function verifyAdmin(request) {
       };
     }
 
-    console.log("Recruitment access verification:", {
-      userId,
-      role: profile.role,
-      authorized: ["admin_editor", "super_admin"].includes(profile.role),
-    });
-
     if (!["admin_editor", "super_admin"].includes(profile.role)) {
       return {
         error: "Role akun tidak memiliki akses Recruitment.",
@@ -116,7 +111,7 @@ export async function GET(request) {
     const { data, error } = await auth.adminClient
       .from("recruitment_applications")
       .select(
-        "id, full_name, nik, education, major, domicile, file_path, status, read_at, file_deleted_at, created_at"
+        "id, full_name, nik, phone, division, education, major, domicile, file_path, status, read_at, file_deleted_at, created_at"
       )
       .order("created_at", { ascending: false });
 
@@ -263,7 +258,10 @@ export async function POST(request) {
         console.error("Recruitment status update error:", updateError);
 
         return NextResponse.json(
-          { error: "Berkas terhapus, tetapi status gagal diperbarui. Hubungi administrator." },
+          {
+            error:
+              "Berkas terhapus, tetapi status gagal diperbarui. Hubungi administrator.",
+          },
           { status: 500 }
         );
       }

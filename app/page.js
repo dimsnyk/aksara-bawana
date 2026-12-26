@@ -42,16 +42,6 @@ function getYouTubeEmbedUrl(url) {
   }
 }
 
-function formatDate(value) {
-  if (!value) return "";
-
-  return new Date(value).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 function ContactIcon({ type }) {
   const common = {
     viewBox: "0 0 24 24",
@@ -87,7 +77,13 @@ function ContactIcon({ type }) {
       <svg {...common}>
         <rect x="3" y="3" width="18" height="18" rx="5" />
         <circle cx="12" cy="12" r="4" />
-        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+        <circle
+          cx="17.5"
+          cy="6.5"
+          r="1"
+          fill="currentColor"
+          stroke="none"
+        />
       </svg>
     );
   }
@@ -326,71 +322,86 @@ export default async function Home() {
           <BusinessUnits units={content.business_units} />
         </section>
 
-        
-<section className="hot-news hot-news-editorial reveal" id="berita">
-  <div className="hot-news-heading">
-    <div>
-      <div className="section-tag">03 / LATEST STORIES</div>
-      <h2>
-        AB'S <span>HOT NEWS.</span>
-      </h2>
-      <p>
-        Cerita, informasi, dan gagasan terbaru dari ruang publikasi
-        Aksara Bawana.
-      </p>
-    </div>
-
-    <span className="hot-news-label">THE NEWSROOM / 2026</span>
-  </div>
-
-  {news.length > 0 ? (
-    <>
-      <div className="hot-news-editorial-grid">
-        <div className="hot-news-featured">
-          <NewsPopup item={news[0]} variant="featured" />
-        </div>
-
-        {news.length > 1 && (
-          <div className="hot-news-secondary">
-            <div className="hot-news-secondary-heading">
-              <span>BERITA TERBARU</span>
-              <span>{String(news.length - 1).padStart(2, "0")} STORIES</span>
-            </div>
-
-            <div className="hot-news-secondary-list">
-              {news.slice(1).map((item) => (
-                <NewsPopup
-                  item={item}
-                  key={item.id}
-                  variant="default"
-                />
-              ))}
-            </div>
+        {/* AB'S NEWS */}
+        <section
+          className="hot-news hot-news-editorial reveal"
+          id="berita"
+        >
+          <div className="hot-news-rule">
+            <span>AB / NEWSROOM</span>
+            <span>03 — LATEST STORIES</span>
           </div>
-        )}
-      </div>
 
-      <div className="hot-news-bottom">
-        <span>INFORMASI TERKINI DARI AKSARA BAWANA</span>
-        <a href="/berita">
-          Jelajahi ruang berita <span>↗</span>
-        </a>
-      </div>
-    </>
-  ) : (
-    <div className="hot-news-empty">
-      <span>✳</span>
-      <h3>Stories are coming.</h3>
-      <p>
-        Berita terbaru akan segera hadir di ruang publikasi
-        Aksara Bawana.
-      </p>
-    </div>
-  )}
-</section>
+          <div className="hot-news-heading">
+            <div>
+              <div className="section-tag">03 / LATEST STORIES</div>
+              <h2>
+                AB'S <span>HOT NEWS.</span>
+              </h2>
+              <p>
+                Cerita, informasi, dan gagasan terbaru dari ruang publikasi
+                Aksara Bawana.
+              </p>
+            </div>
 
+            <span className="hot-news-label">THE NEWSROOM / 2026</span>
+          </div>
 
-        <section className="partnership-document reveal" id="surat-kerjasama">
+          {news.length > 0 ? (
+            <div className="hot-news-editorial-grid">
+              <div className="hot-news-featured">
+                <NewsPopup item={news[0]} variant="featured" />
+              </div>
+
+              {news.length > 1 && (
+                <div className="hot-news-secondary">
+                  <div className="hot-news-secondary-heading">
+                    <span>BERITA TERBARU</span>
+                    <span>
+                      {String(news.length - 1).padStart(2, "0")} STORIES
+                    </span>
+                  </div>
+
+                  <div className="hot-news-secondary-list">
+                    {news.slice(1).map((item) => (
+                      <NewsPopup
+                        item={item}
+                        key={item.id}
+                        variant="default"
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="hot-news-empty">
+              <span>✳</span>
+              <h3>Stories are coming.</h3>
+              <p>
+                Berita terbaru akan segera hadir di ruang publikasi
+                Aksara Bawana.
+              </p>
+            </div>
+          )}
+
+          <div className="hot-news-bottom">
+            <span>INFORMASI TERKINI DARI AKSARA BAWANA</span>
+            <a href="/berita" className="hot-news-explore">
+              Jelajahi ruang berita <span>↗</span>
+            </a>
+          </div>
+
+          <div className="hot-news-rule hot-news-rule-bottom">
+            <span>AKSARA BAWANA</span>
+            <span>IDEAS INTO IMPACT.</span>
+          </div>
+        </section>
+
+        <section
+          className="partnership-document reveal"
+          id="surat-kerjasama"
+        >
           <div className="section-tag">04 / PARTNERSHIP DOCUMENT</div>
 
           <h2>
@@ -434,7 +445,10 @@ export default async function Home() {
           </p>
         </section>
 
-        <section className="contact contact-highlight reveal" id="kontak-kami">
+        <section
+          className="contact contact-highlight reveal"
+          id="kontak-kami"
+        >
           <div className="contact-highlight-inner">
             <div className="section-tag">06 / LET'S CONNECT</div>
 

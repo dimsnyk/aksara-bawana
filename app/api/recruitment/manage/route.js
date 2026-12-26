@@ -111,7 +111,7 @@ export async function GET(request) {
     const { data, error } = await auth.adminClient
       .from("recruitment_applications")
       .select(
-        "id, full_name, nik, phone, division, education, major, domicile, file_path, status, read_at, file_deleted_at, created_at"
+        "id, full_name, nik, phone, division, education, major, domicile, file_path, status, read_at, file_deleted_at, retained_at, created_at"
       )
       .order("created_at", { ascending: false });
 
@@ -173,7 +173,7 @@ export async function POST(request) {
     const { data: application, error: findError } =
       await auth.adminClient
         .from("recruitment_applications")
-        .select("id, file_path, status, file_deleted_at")
+        .select("id, file_path, status, file_deleted_at, retained_at")
         .eq("id", id)
         .maybeSingle();
 
@@ -193,6 +193,7 @@ export async function POST(request) {
       );
     }
 
+    // UNDUH BERKAS PDF
     if (action === "download") {
       if (application.file_deleted_at || !application.file_path) {
         return NextResponse.json(
@@ -220,6 +221,7 @@ export async function POST(request) {
       });
     }
 
+    // TANDAI SUDAH DIBACA
     if (action === "mark_read") {
       if (application.status === "read") {
         return NextResponse.json({
@@ -229,12 +231,12 @@ export async function POST(request) {
       }
 
       if (application.file_path && !application.file_deleted_at) {
-        const { error: deleteError } = await auth.adminClient.storage
+        const { error: storageError } = await auth.adminClient.storage
           .from("recruitment-private")
           .remove([application.file_path]);
 
-        if (deleteError) {
-          console.error("Recruitment file deletion error:", deleteError);
+        if (storageError) {
+          console.error("Recruitment file deletion error:", storageError);
 
           return NextResponse.json(
             { error: "Gagal menghapus berkas. Status belum diubah." },
@@ -269,6 +271,85 @@ export async function POST(request) {
       return NextResponse.json({
         success: true,
         message: "Lamaran ditandai sudah dibaca.",
+      });
+    }
+
+    // PERTAHANKAN DATA PELAMAR
+    if (action === "retain") {
+      if (application.retained_at) {
+        return NextResponse.json({
+          success: true,
+          message: "Data pelamar sudah dipertahankan.",
+        });
+      }
+
+      const { error: retainError } = await auth.adminClient
+        .from("recruitment_applications")
+        .update({
+          retained_at: new Date().toISOString(),
+        })
+        .eq("id", id);
+
+      if (retainError) {
+        console.error("Recruitment retain error:", retainError);
+
+        return NextResponse.json(
+          { error: "Gagal mempertahankan data pelamar." },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: "Data pelamar berhasil dipertahankan.",
+      });
+    }
+
+    // HAPUS DATA PELAMAR
+    if (action === "delete") {
+      // Hapus PDF terlebih dahulu jika masih tersimpan.
+      if (application.file_path && !application.file_deleted_at) {
+        const { error: storageError } = await auth.adminClient.storage
+          .from("recruitment-private")
+          .remove([application.file_path]);
+
+        if (storageError) {
+          console.error(
+            "Recruitment permanent file deletion error:",
+            storageError
+          );
+
+          return NextResponse.json(
+            {
+              error:
+                "Gagal menghapus berkas PDF. Data pelamar belum dihapus.",
+            },
+            { status: 500 }
+          );
+        }
+      }
+
+      // Hapus data pelamar dari database.
+      const { error: deleteError } = await auth.adminClient
+        .from("recruitment_applications")
+        .delete()
+        .eq("id", id);
+
+      if (deleteError) {
+        console.error("Recruitment database deletion error:", deleteError);
+
+        return NextResponse.json(
+          {
+            error:
+              "Berkas PDF telah dihapus, tetapi data database gagal dihapus.",
+          },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: "Data pelamar berhasil dihapus permanen.",
       });
     }
 

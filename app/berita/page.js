@@ -10,6 +10,16 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
+function formatDate(value) {
+  if (!value) return "Publikasi terbaru";
+
+  return new Date(value).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 export default async function BeritaPage() {
   const { data, error } = await supabase
     .from("news")
@@ -20,73 +30,184 @@ export default async function BeritaPage() {
     .order("published_at", { ascending: false });
 
   const news = error ? [] : data || [];
+  const featured = news[0];
+  const remainingNews = news.slice(1);
 
   return (
-    <main className="news-page">
-      <header className="news-page-header">
-        <Link href="/" className="news-page-brand">
-          AKSARA <b>BAWANA</b>
+    <main className="ab-news-page">
+      <header className="ab-news-nav">
+        <Link href="/" className="ab-news-brand">
+          <span className="ab-news-brand-mark">A.</span>
+          <span>
+            AKSARA <b>BAWANA</b>
+            <small>CREATIVE PARTNERSHIP</small>
+          </span>
         </Link>
 
-        <Link href="/" className="news-back-link">
-          ← Kembali ke Beranda
+        <nav className="ab-news-nav-links">
+          <Link href="/">Beranda</Link>
+          <a href="#publikasi">Publikasi</a>
+          <a href="#tentang-news">Tentang Newsroom</a>
+        </nav>
+
+        <Link href="/" className="ab-news-nav-button">
+          Kembali <span>↗</span>
         </Link>
       </header>
 
-      <section className="news-page-hero">
-        <div className="section-tag">AKSARA BAWANA / PUBLICATION</div>
-        <p className="news-page-kicker">THE NEWSROOM</p>
+      <section className="ab-news-hero">
+        <div className="ab-news-hero-content">
+          <div className="ab-news-overline">
+            <span className="ab-news-live-dot" />
+            AKSARA BAWANA DIGITAL PUBLICATION
+          </div>
 
-        <h1>
-          AB'S <span>NEWS.</span>
-        </h1>
+          <h1>
+            Stories that
+            <br />
+            <span>move ideas.</span>
+          </h1>
 
-        <p className="news-page-description">
-          Ruang informasi, cerita, dan gagasan.
-          Menghadirkan berbagai kabar dan publikasi
-          dari Aksara Bawana.
-        </p>
+          <p>
+            Menyajikan informasi, perspektif, dan cerita
+            yang layak untuk diketahui. Selamat datang
+            di ruang publikasi Aksara Bawana.
+          </p>
 
-        <div className="news-page-counter">
-          <span>OUR LATEST PUBLICATIONS</span>
-          <strong>{String(news.length).padStart(2, "0")} STORIES</strong>
+          <a href="#publikasi" className="ab-news-hero-link">
+            Jelajahi publikasi <span>↓</span>
+          </a>
+        </div>
+
+        <div className="ab-news-hero-art" aria-hidden="true">
+          <div className="ab-news-art-circle">
+            <span>A</span>
+          </div>
+          <div className="ab-news-art-caption">
+            <span>AB'S NEWSROOM</span>
+            <span>IDEAS INTO IMPACT.</span>
+          </div>
+          <div className="ab-news-art-index">01 / 2026</div>
+        </div>
+
+        <div className="ab-news-hero-bottom">
+          <span>INFORMATION</span>
+          <span>INSPIRATION</span>
+          <span>PUBLICATION</span>
+          <span>AKSARA BAWANA © 2026</span>
         </div>
       </section>
 
-      <section className="news-page-content">
-        <div className="news-page-section-heading">
+      <section className="ab-news-content" id="publikasi">
+        <div className="ab-news-section-heading">
           <div>
-            <span className="section-tag">LATEST UPDATE</span>
-            <h2>Berita & Publikasi</h2>
+            <span className="ab-news-section-label">
+              THE LATEST FROM US
+            </span>
+            <h2>Ruang <span>Publikasi.</span></h2>
+            <p>
+              Berbagai kabar dan cerita terbaru dari Aksara Bawana.
+            </p>
           </div>
-          <span>AKSARA BAWANA NEWSROOM</span>
+
+          <div className="ab-news-total">
+            <strong>{String(news.length).padStart(2, "0")}</strong>
+            <span>ARTICLES</span>
+          </div>
         </div>
 
-        {news.length > 0 ? (
-          <div className="news-page-grid">
-            {news.map((item) => (
-              <NewsPopup
-                key={item.id}
-                item={item}
-                variant="default"
-              />
-            ))}
-          </div>
+        {featured ? (
+          <>
+            <div className="ab-news-featured-layout">
+              <div className="ab-news-featured-label">
+                <span>01</span>
+                <span>EDITOR'S PICK</span>
+              </div>
+
+              <div className="ab-news-featured-card">
+                <NewsPopup
+                  item={featured}
+                  variant="featured"
+                />
+              </div>
+            </div>
+
+            {remainingNews.length > 0 && (
+              <div className="ab-news-list-section">
+                <div className="ab-news-list-heading">
+                  <div>
+                    <span className="ab-news-section-label">
+                      MORE TO DISCOVER
+                    </span>
+                    <h3>Berita Terbaru</h3>
+                  </div>
+                  <span>
+                    {String(remainingNews.length).padStart(2, "0")} STORIES
+                  </span>
+                </div>
+
+                <div className="ab-news-card-grid">
+                  {remainingNews.map((item, index) => (
+                    <article
+                      className="ab-news-card"
+                      key={item.id}
+                    >
+                      <div className="ab-news-card-number">
+                        {String(index + 2).padStart(2, "0")}
+                      </div>
+
+                      <NewsPopup
+                        item={item}
+                        variant="default"
+                      />
+
+                      <div className="ab-news-card-date">
+                        {formatDate(item.published_at || item.created_at)}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         ) : (
-          <div className="news-page-empty">
-            <span>✳</span>
-            <h3>Belum ada berita.</h3>
+          <div className="ab-news-empty">
+            <div className="ab-news-empty-symbol">A.</div>
+            <span>THE NEWSROOM</span>
+            <h3>Belum ada publikasi.</h3>
             <p>
-              Publikasi terbaru akan ditampilkan di halaman ini.
+              Cerita terbaru Aksara Bawana akan hadir di ruang ini.
+              Nantikan informasi berikutnya.
             </p>
+            <Link href="/">Kembali ke beranda ↗</Link>
           </div>
         )}
       </section>
 
-      <footer className="news-page-footer">
-        <span>AKSARA BAWANA</span>
+      <section className="ab-news-about" id="tentang-news">
+        <div className="ab-news-about-mark">A.</div>
+        <div>
+          <span>ABOUT THE NEWSROOM</span>
+          <h2>
+            Setiap cerita punya ruang.
+            <br />
+            Setiap gagasan punya arti.
+          </h2>
+          <p>
+            AB'S News merupakan ruang publikasi Aksara Bawana
+            untuk menghadirkan informasi, cerita, dan gagasan
+            kepada khalayak yang lebih luas.
+          </p>
+        </div>
+        <Link href="/">KENALI AKSARA BAWANA ↗</Link>
+      </section>
+
+      <footer className="ab-news-footer">
+        <Link href="/" className="ab-news-footer-brand">
+          AKSARA <b>BAWANA</b>
+        </Link>
         <span>IDEAS INTO IMPACT.</span>
-        <Link href="/">Kembali ke Beranda ↑</Link>
+        <span>© {new Date().getFullYear()} AKSARA BAWANA</span>
       </footer>
     </main>
   );

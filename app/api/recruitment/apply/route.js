@@ -22,16 +22,20 @@ export async function POST(request) {
 
     const full_name = String(body.full_name || "").trim();
     const nik = String(body.nik || "").trim();
+    const phone = String(body.phone || "").trim();
     const education = String(body.education || "").trim();
     const major = String(body.major || "").trim();
     const domicile = String(body.domicile || "").trim();
+    const division = String(body.division || "").trim();
     const file_path = String(body.file_path || "").trim();
 
     if (
       !full_name ||
       !nik ||
+      !phone ||
       !education ||
       !domicile ||
+      !division ||
       !file_path
     ) {
       return NextResponse.json(
@@ -47,11 +51,45 @@ export async function POST(request) {
       );
     }
 
+    const normalizedPhone = phone.replace(/[\s-]/g, "");
+
+    if (!/^\+?\d{8,15}$/.test(normalizedPhone)) {
+      return NextResponse.json(
+        { error: "Nomor HP tidak valid." },
+        { status: 400 }
+      );
+    }
+
     if (
       !/^applications\/[0-9a-f-]{36}\.pdf$/i.test(file_path)
     ) {
       return NextResponse.json(
         { error: "Lokasi berkas tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    // Pastikan divisi tersedia dan masih aktif.
+    const { data: position, error: positionError } =
+      await supabaseAdmin
+        .from("recruitment_positions")
+        .select("id")
+        .eq("name", division)
+        .eq("is_active", true)
+        .maybeSingle();
+
+    if (positionError) {
+      console.error("Recruitment position verification:", positionError);
+
+      return NextResponse.json(
+        { error: "Divisi belum dapat diverifikasi." },
+        { status: 500 }
+      );
+    }
+
+    if (!position) {
+      return NextResponse.json(
+        { error: "Divisi yang dipilih tidak tersedia." },
         { status: 400 }
       );
     }
@@ -94,9 +132,11 @@ export async function POST(request) {
       .insert({
         full_name,
         nik,
+        phone: normalizedPhone,
         education,
         major: major || null,
         domicile,
+        division,
         file_path,
         status: "pending",
       });

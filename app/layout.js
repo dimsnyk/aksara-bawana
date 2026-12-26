@@ -2,7 +2,7 @@
 import "./globals.css";
 import CustomerServiceWidget from "./CustomerServiceWidget";
 
-const siteUrl = "https://aksara-bawana.vercel.app";
+const siteUrl = "https://aksarabawana.web.id";
 
 export const metadata = {
   metadataBase: new URL(siteUrl),

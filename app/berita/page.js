@@ -20,16 +20,38 @@ function formatDate(value) {
   });
 }
 
-export default async function BeritaPage() {
-  const { data, error } = await supabase
-    .from("news")
-    .select(
-      "id, title, slug, excerpt, body, category, cover_image, author, published_at, created_at"
-    )
-    .eq("status", "published")
-    .order("published_at", { ascending: false });
+function BrandLogo({ logoUrl, className = "" }) {
+  if (!logoUrl) return null;
 
-  const news = error ? [] : data || [];
+  return (
+    <img
+      src={logoUrl}
+      alt="Logo Aksara Bawana"
+      className={className}
+    />
+  );
+}
+
+export default async function BeritaPage() {
+  const [{ data: newsData, error }, { data: settingsData }] =
+    await Promise.all([
+      supabase
+        .from("news")
+        .select(
+          "id, title, slug, excerpt, body, category, cover_image, author, published_at, created_at"
+        )
+        .eq("status", "published")
+        .order("published_at", { ascending: false }),
+
+      supabase
+        .from("site_content")
+        .select("content")
+        .limit(1)
+        .maybeSingle(),
+    ]);
+
+  const news = error ? [] : newsData || [];
+  const logoUrl = settingsData?.content?.logo_url || "";
   const featured = news[0];
   const remainingNews = news.slice(1);
 
@@ -37,7 +59,10 @@ export default async function BeritaPage() {
     <main className="ab-news-page">
       <header className="ab-news-nav">
         <Link href="/" className="ab-news-brand">
-          <span className="ab-news-brand-mark">A.</span>
+          <BrandLogo
+            logoUrl={logoUrl}
+            className="ab-news-brand-logo"
+          />
           <span>
             AKSARA <b>BAWANA</b>
             <small>CREATIVE PARTNERSHIP</small>
@@ -81,7 +106,14 @@ export default async function BeritaPage() {
 
         <div className="ab-news-hero-art" aria-hidden="true">
           <div className="ab-news-art-circle">
-            <span>A</span>
+            {logoUrl ? (
+              <BrandLogo
+                logoUrl={logoUrl}
+                className="ab-news-art-logo"
+              />
+            ) : (
+              <span>AB</span>
+            )}
           </div>
           <div className="ab-news-art-caption">
             <span>AB'S NEWSROOM</span>
@@ -125,10 +157,7 @@ export default async function BeritaPage() {
               </div>
 
               <div className="ab-news-featured-card">
-                <NewsPopup
-                  item={featured}
-                  variant="featured"
-                />
+                <NewsPopup item={featured} variant="featured" />
               </div>
             </div>
 
@@ -148,18 +177,12 @@ export default async function BeritaPage() {
 
                 <div className="ab-news-card-grid">
                   {remainingNews.map((item, index) => (
-                    <article
-                      className="ab-news-card"
-                      key={item.id}
-                    >
+                    <article className="ab-news-card" key={item.id}>
                       <div className="ab-news-card-number">
                         {String(index + 2).padStart(2, "0")}
                       </div>
 
-                      <NewsPopup
-                        item={item}
-                        variant="default"
-                      />
+                      <NewsPopup item={item} variant="default" />
 
                       <div className="ab-news-card-date">
                         {formatDate(item.published_at || item.created_at)}
@@ -172,7 +195,10 @@ export default async function BeritaPage() {
           </>
         ) : (
           <div className="ab-news-empty">
-            <div className="ab-news-empty-symbol">A.</div>
+            <BrandLogo
+              logoUrl={logoUrl}
+              className="ab-news-empty-logo"
+            />
             <span>THE NEWSROOM</span>
             <h3>Belum ada publikasi.</h3>
             <p>
@@ -185,7 +211,12 @@ export default async function BeritaPage() {
       </section>
 
       <section className="ab-news-about" id="tentang-news">
-        <div className="ab-news-about-mark">A.</div>
+        <div className="ab-news-about-mark">
+          <BrandLogo
+            logoUrl={logoUrl}
+            className="ab-news-about-logo"
+          />
+        </div>
         <div>
           <span>ABOUT THE NEWSROOM</span>
           <h2>
@@ -204,6 +235,10 @@ export default async function BeritaPage() {
 
       <footer className="ab-news-footer">
         <Link href="/" className="ab-news-footer-brand">
+          <BrandLogo
+            logoUrl={logoUrl}
+            className="ab-news-footer-logo"
+          />
           AKSARA <b>BAWANA</b>
         </Link>
         <span>IDEAS INTO IMPACT.</span>

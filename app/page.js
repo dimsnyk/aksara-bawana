@@ -95,6 +95,25 @@ function ContactIcon({ type }) {
   );
 }
 
+function AdminUserIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="25"
+      height="25"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="7.5" r="3.5" />
+      <path d="M4.5 21v-1.5a7.5 7.5 0 0 1 15 0V21" />
+    </svg>
+  );
+}
+
 function normalizeSocialUrl(value, platform) {
   if (!value) return "";
 
@@ -200,37 +219,11 @@ export default async function Home() {
 
           <a
             href="/admin"
-            className="admin-logo-link"
+            className="login-button"
             aria-label="Login Admin"
             title="Login Admin"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "44px",
-              height: "44px",
-              flexShrink: 0,
-              overflow: "hidden",
-            }}
           >
-            {logo ? (
-              <img
-                src={logo}
-                alt="Admin"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "contain",
-                }}
-              />
-            ) : (
-              <span
-                className="brand-mark"
-                style={{ fontSize: "28px" }}
-              >
-                A.
-              </span>
-            )}
+            <AdminUserIcon />
           </a>
         </header>
 

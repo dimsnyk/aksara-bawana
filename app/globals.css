@@ -6946,3 +6946,49 @@ a {
     font-size: 9px;
   }
 }
+
+/* CONTACT HIGHLIGHT — CENTER ALIGNMENT */
+
+.contact-highlight-inner {
+  text-align: center;
+}
+
+.contact-highlight .section-tag {
+  text-align: center;
+}
+
+.contact-eyebrow {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.contact-highlight h2,
+.contact-intro {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.contact-cards {
+  text-align: center;
+}
+
+.contact-card {
+  align-items: center;
+  text-align: center;
+}
+
+.contact-card-icon {
+  align-self: flex-start;
+}
+
+.contact-card-label,
+.contact-card strong,
+.contact-card-action {
+  text-align: center;
+}
+
+.contact-bottom-note {
+  justify-content: center;
+  text-align: center;
+}

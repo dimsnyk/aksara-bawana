@@ -45,12 +45,15 @@ export default function NewsPopup({ item, variant = "default" }) {
             <img src={item.cover_image} alt={item.title} loading="lazy" />
           ) : (
             <div className="hot-news-placeholder">
-              <span>A.</span>
+              <span>AB</span>
               <small>AKSARA BAWANA MEDIA</small>
             </div>
           )}
 
-          <span className="hot-news-image-category">
+          <span
+            className="hot-news-image-category"
+            title={item.category || "Berita"}
+          >
             {item.category || "Berita"}
           </span>
         </div>

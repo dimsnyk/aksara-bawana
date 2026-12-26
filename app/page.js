@@ -326,41 +326,69 @@ export default async function Home() {
           <BusinessUnits units={content.business_units} />
         </section>
 
-        <section className="hot-news reveal" id="berita">
-          <div className="hot-news-heading">
-            <div>
-              <div className="section-tag">03 / LATEST STORIES</div>
+        
+<section className="hot-news hot-news-editorial reveal" id="berita">
+  <div className="hot-news-heading">
+    <div>
+      <div className="section-tag">03 / LATEST STORIES</div>
+      <h2>
+        AB'S <span>HOT NEWS.</span>
+      </h2>
+      <p>
+        Cerita, informasi, dan gagasan terbaru dari ruang publikasi
+        Aksara Bawana.
+      </p>
+    </div>
 
-              <h2>
-                AB'S <span>HOT NEWS.</span>
-              </h2>
+    <span className="hot-news-label">THE NEWSROOM / 2026</span>
+  </div>
 
-              <p>
-                Cerita, informasi, dan berbagai gagasan terbaru
-                dari ruang publikasi Aksara Bawana.
-              </p>
+  {news.length > 0 ? (
+    <>
+      <div className="hot-news-editorial-grid">
+        <div className="hot-news-featured">
+          <NewsPopup item={news[0]} variant="featured" />
+        </div>
+
+        {news.length > 1 && (
+          <div className="hot-news-secondary">
+            <div className="hot-news-secondary-heading">
+              <span>BERITA TERBARU</span>
+              <span>{String(news.length - 1).padStart(2, "0")} STORIES</span>
             </div>
 
-            <span className="hot-news-label">THE NEWSROOM</span>
-          </div>
-
-          {news.length > 0 ? (
-            <div className="hot-news-grid">
-              {news.map((item) => (
-                <NewsPopup item={item} key={item.id} />
+            <div className="hot-news-secondary-list">
+              {news.slice(1).map((item) => (
+                <NewsPopup
+                  item={item}
+                  key={item.id}
+                  variant="default"
+                />
               ))}
             </div>
-          ) : (
-            <div className="hot-news-empty">
-              <span>✳</span>
-              <h3>Stories are coming.</h3>
-              <p>
-                Berita terbaru akan segera hadir di ruang publikasi
-                Aksara Bawana.
-              </p>
-            </div>
-          )}
-        </section>
+          </div>
+        )}
+      </div>
+
+      <div className="hot-news-bottom">
+        <span>INFORMASI TERKINI DARI AKSARA BAWANA</span>
+        <a href="/berita">
+          Jelajahi ruang berita <span>↗</span>
+        </a>
+      </div>
+    </>
+  ) : (
+    <div className="hot-news-empty">
+      <span>✳</span>
+      <h3>Stories are coming.</h3>
+      <p>
+        Berita terbaru akan segera hadir di ruang publikasi
+        Aksara Bawana.
+      </p>
+    </div>
+  )}
+</section>
+
 
         <section className="partnership-document reveal" id="surat-kerjasama">
           <div className="section-tag">04 / PARTNERSHIP DOCUMENT</div>

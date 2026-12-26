@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 
 const supabase = createClient(
@@ -13,15 +13,42 @@ export default function RecruitmentSection() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [positions, setPositions] = useState([]);
+  const [positionsLoading, setPositionsLoading] = useState(true);
 
   const [form, setForm] = useState({
     full_name: "",
     nik: "",
+    phone: "",
     education: "",
     major: "",
     domicile: "",
+    division: "",
     file: null,
   });
+
+  useEffect(() => {
+    async function loadPositions() {
+      setPositionsLoading(true);
+
+      const { data, error } = await supabase
+        .from("recruitment_positions")
+        .select("id, name")
+        .eq("is_active", true)
+        .order("name", { ascending: true });
+
+      if (error) {
+        console.error("Recruitment positions:", error);
+        setPositions([]);
+      } else {
+        setPositions(data || []);
+      }
+
+      setPositionsLoading(false);
+    }
+
+    loadPositions();
+  }, []);
 
   function updateField(e) {
     const { name, value, files } = e.target;
@@ -60,6 +87,16 @@ export default function RecruitmentSection() {
 
     if (!/^\d{16}$/.test(form.nik)) {
       setMessage("NIK harus terdiri dari 16 angka.");
+      return;
+    }
+
+    if (!/^\+?[\d\s-]{8,18}$/.test(form.phone)) {
+      setMessage("Silakan masukkan nomor HP yang valid.");
+      return;
+    }
+
+    if (!form.division) {
+      setMessage("Silakan pilih divisi yang ingin dilamar.");
       return;
     }
 
@@ -117,9 +154,11 @@ export default function RecruitmentSection() {
         body: JSON.stringify({
           full_name: form.full_name,
           nik: form.nik,
+          phone: form.phone,
           education: form.education,
           major: form.major,
           domicile: form.domicile,
+          division: form.division,
           file_path: uploadResult.path,
         }),
       });
@@ -139,9 +178,11 @@ export default function RecruitmentSection() {
       setForm({
         full_name: "",
         nik: "",
+        phone: "",
         education: "",
         major: "",
         domicile: "",
+        division: "",
         file: null,
       });
 
@@ -252,6 +293,50 @@ export default function RecruitmentSection() {
               </label>
 
               <label>
+                Nomor HP *
+                <input
+                  type="tel"
+                  name="phone"
+                  value={form.phone}
+                  onChange={updateField}
+                  required
+                  inputMode="tel"
+                  placeholder="Contoh: 081234567890"
+                />
+              </label>
+
+              <label>
+                Divisi yang Ingin Dilamar *
+                <select
+                  name="division"
+                  value={form.division}
+                  onChange={updateField}
+                  required
+                  disabled={positionsLoading || positions.length === 0}
+                >
+                  <option value="">
+                    {positionsLoading
+                      ? "Memuat daftar divisi..."
+                      : positions.length === 0
+                      ? "Belum ada divisi tersedia"
+                      : "Pilih divisi yang ingin dilamar"}
+                  </option>
+
+                  {positions.map((position) => (
+                    <option key={position.id} value={position.name}>
+                      {position.name}
+                    </option>
+                  ))}
+                </select>
+
+                {!positionsLoading && positions.length === 0 && (
+                  <span className="recruitment-file-hint">
+                    Silakan hubungi admin untuk informasi lowongan.
+                  </span>
+                )}
+              </label>
+
+              <label>
                 Pendidikan Terakhir *
                 <select
                   name="education"
@@ -295,8 +380,8 @@ export default function RecruitmentSection() {
               </label>
 
               <div className="recruitment-note">
-                Lampirkan CV, KTP, Ijazah Terakhir dalam Satu File Pdf.
-                Maximal 10 Mb
+                Lampirkan CV, KTP, Ijazah Terakhir dalam Satu File PDF.
+                Maksimal 10 MB.
               </div>
 
               <label>
@@ -324,7 +409,11 @@ export default function RecruitmentSection() {
               <button
                 type="submit"
                 className="recruitment-submit"
-                disabled={loading}
+                disabled={
+                  loading ||
+                  positionsLoading ||
+                  positions.length === 0
+                }
               >
                 {loading ? "Mengirim..." : "Kirim Lamaran ↗"}
               </button>

@@ -197,6 +197,24 @@ export default function RecruitmentAdmin() {
       return;
     }
 
+    if (
+      action === "retain" &&
+      !window.confirm(
+        `Pertahankan data pelamar ${application.full_name}? Data dan berkasnya tidak akan dihapus.`
+      )
+    ) {
+      return;
+    }
+
+    if (
+      action === "delete" &&
+      !window.confirm(
+        `PERINGATAN: Hapus permanen data pelamar ${application.full_name}? Data pendaftaran dan berkas PDF akan dihapus dan tidak dapat dikembalikan.`
+      )
+    ) {
+      return;
+    }
+
     setProcessing(true);
     setError("");
 
@@ -239,6 +257,7 @@ export default function RecruitmentAdmin() {
   const filteredApplications = applications.filter((item) => {
     if (filter === "pending") return item.status === "pending";
     if (filter === "read") return item.status === "read";
+    if (filter === "retained") return Boolean(item.retained_at);
     return true;
   });
 
@@ -343,6 +362,12 @@ export default function RecruitmentAdmin() {
                 {applications.filter((item) => item.status === "read").length}
               </strong>
             </article>
+            <article>
+              <span>Dipertahankan</span>
+              <strong>
+                {applications.filter((item) => Boolean(item.retained_at)).length}
+              </strong>
+            </article>
           </section>
 
           {error && <div className="ra-error">{error}</div>}
@@ -412,6 +437,7 @@ export default function RecruitmentAdmin() {
                 <option value="all">Semua Pendaftar</option>
                 <option value="pending">Belum Dibaca</option>
                 <option value="read">Sudah Dibaca</option>
+                <option value="retained">Dipertahankan</option>
               </select>
             </div>
 
@@ -454,23 +480,54 @@ export default function RecruitmentAdmin() {
                         <td>{item.domicile}</td>
                         <td>{formatDate(item.created_at)}</td>
                         <td>
-                          <span
-                            className={`ra-status ${
-                              item.status === "read" ? "read" : "pending"
-                            }`}
-                          >
-                            {item.status === "read"
-                              ? "Sudah Dibaca"
-                              : "Belum Dibaca"}
-                          </span>
+                          <div className="ra-status-stack">
+                            <span
+                              className={`ra-status ${
+                                item.status === "read" ? "read" : "pending"
+                              }`}
+                            >
+                              {item.status === "read"
+                                ? "Sudah Dibaca"
+                                : "Belum Dibaca"}
+                            </span>
+                            {item.retained_at && (
+                              <span className="ra-status retained">
+                                Dipertahankan
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td>
-                          <button
-                            className="ra-detail-button"
-                            onClick={() => setSelected(item)}
-                          >
-                            Detail ↗
-                          </button>
+                          <div className="ra-actions">
+                            <button
+                              className="ra-detail-button"
+                              onClick={() => setSelected(item)}
+                              disabled={processing}
+                            >
+                              Detail
+                            </button>
+
+                            <button
+                              className="ra-retain-button"
+                              onClick={() => performAction("retain", item)}
+                              disabled={processing || Boolean(item.retained_at)}
+                              title={
+                                item.retained_at
+                                  ? "Data sudah dipertahankan"
+                                  : "Pertahankan data pelamar"
+                              }
+                            >
+                              {item.retained_at ? "Dipertahankan" : "Pertahankan"}
+                            </button>
+
+                            <button
+                              className="ra-delete-button"
+                              onClick={() => performAction("delete", item)}
+                              disabled={processing}
+                            >
+                              Hapus Data
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -525,6 +582,18 @@ export default function RecruitmentAdmin() {
                   {selected.status === "read" ? "Sudah Dibaca" : "Belum Dibaca"}
                 </strong>
               </div>
+              <div>
+                <span>Data Pelamar</span>
+                <strong>
+                  {selected.retained_at ? "Dipertahankan" : "Belum Dipertahankan"}
+                </strong>
+              </div>
+              {selected.retained_at && (
+                <div>
+                  <span>Tanggal Dipertahankan</span>
+                  <strong>{formatDate(selected.retained_at)}</strong>
+                </div>
+              )}
             </div>
 
             <div className="ra-file-box">
@@ -532,7 +601,7 @@ export default function RecruitmentAdmin() {
               <div>
                 <strong>Berkas Lamaran PDF</strong>
                 <small>
-                  {selected.status === "read"
+                  {selected.file_deleted_at || selected.status === "read"
                     ? "Berkas telah dihapus dari penyimpanan."
                     : "Berkas tersimpan secara privat."}
                 </small>
@@ -544,7 +613,7 @@ export default function RecruitmentAdmin() {
                 <>
                   <button
                     className="ra-download"
-                    disabled={processing}
+                    disabled={processing || selected.file_deleted_at}
                     onClick={() => performAction("download", selected)}
                   >
                     ↓ Unduh PDF
@@ -560,14 +629,31 @@ export default function RecruitmentAdmin() {
                 </>
               )}
 
-              {selected.status === "read" && (
+              {!selected.retained_at && (
                 <button
-                  className="ra-mark-read"
-                  onClick={() => setSelected(null)}
+                  className="ra-retain-button"
+                  disabled={processing}
+                  onClick={() => performAction("retain", selected)}
                 >
-                  Tutup
+                  Pertahankan Data
                 </button>
               )}
+
+              <button
+                className="ra-delete-button"
+                disabled={processing}
+                onClick={() => performAction("delete", selected)}
+              >
+                Hapus Data Permanen
+              </button>
+
+              <button
+                className="ra-close-modal"
+                onClick={() => setSelected(null)}
+                disabled={processing}
+              >
+                Tutup
+              </button>
             </div>
           </div>
         </div>
@@ -664,7 +750,7 @@ export default function RecruitmentAdmin() {
         .ra-content { padding: 38px 42px; max-width: 1500px; margin: auto; }
         .ra-heading h2 { font-size: 29px; margin: 10px 0; }
         .ra-heading p { color: #817579; font-size: 14px; }
-        .ra-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; margin: 30px 0; }
+        .ra-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; margin: 30px 0; }
         .ra-stats article { background: white; border: 1px solid #eee7e8; border-radius: 9px; padding: 22px; }
         .ra-stats span, .ra-stats strong { display: block; }
         .ra-stats span { color: #84777b; font-size: 12px; }
@@ -696,6 +782,16 @@ export default function RecruitmentAdmin() {
         .ra-status { display: inline-block; padding: 6px 9px; border-radius: 20px; font-size: 10px; }
         .ra-status.pending { background: #fff1db; color: #98600d; }
         .ra-status.read { background: #e5f5e9; color: #28703c; }
+        .ra-status.retained { background: #e9e5f7; color: #59458a; }
+        .ra-status-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+        .ra-actions { display: flex; align-items: center; gap: 6px; }
+        .ra-actions button { padding: 8px 10px; border-radius: 5px; font-size: 10px; font-weight: 700; cursor: pointer; }
+        .ra-actions button:disabled { opacity: .55; cursor: not-allowed; }
+        .ra-actions .ra-detail-button { border: 1px solid #e7dadd; background: white; color: #5a2635; }
+        .ra-retain-button { border: 1px solid #d9ccef; background: #f3effb; color: #59458a; padding: 10px 13px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .ra-delete-button { border: 1px solid #f0d1d1; background: #fff1f1; color: #a32d38; padding: 10px 13px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .ra-close-modal { border: 1px solid #e7dadd; background: white; color: #5a2635; padding: 10px 13px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .ra-retain-button:disabled, .ra-delete-button:disabled, .ra-close-modal:disabled { opacity: .55; cursor: not-allowed; }
         .ra-empty { padding: 65px 20px; text-align: center; color: #8d8084; font-size: 13px; }
         .ra-empty span { display: block; font-size: 32px; margin-bottom: 12px; }
         .ra-empty strong { display: block; color: #45383d; }
@@ -717,10 +813,13 @@ export default function RecruitmentAdmin() {
         .ra-file-box strong { font-size: 12px; }
         .ra-file-box small { color: #8b7d81; font-size: 11px; margin-top: 5px; }
         .ra-modal-actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
-        .ra-modal-actions button { flex: 1; padding: 13px; border: 0; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 12px; }
+        .ra-modal-actions button { flex: 1; min-width: 130px; }
         .ra-modal-actions button:disabled { opacity: .6; cursor: wait; }
-        .ra-download { background: #f1e6e5; color: #572b37; }
-        .ra-mark-read { background: #35131f; color: white; }
+        .ra-download { background: #f1e6e5; color: #572b37; padding: 13px; border: 0; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 12px; }
+        .ra-mark-read { background: #35131f; color: white; padding: 13px; border: 0; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 12px; }
+        @media (max-width: 1100px) {
+          .ra-stats { grid-template-columns: repeat(2, 1fr); }
+        }
         @media (max-width: 900px) {
           .ra-sidebar { width: 205px; }
           .ra-main { margin-left: 205px; }
@@ -734,7 +833,7 @@ export default function RecruitmentAdmin() {
           .ra-main { margin-left: 0; }
           .ra-topbar { height: auto; padding: 20px; gap: 15px; flex-wrap: wrap; }
           .ra-content { padding: 25px 15px; }
-          .ra-stats { gap: 8px; }
+          .ra-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
           .ra-stats article { padding: 13px; }
           .ra-stats span { font-size: 10px; }
           .ra-stats strong { font-size: 23px; }
@@ -744,6 +843,7 @@ export default function RecruitmentAdmin() {
           .ra-position-item { align-items: flex-start; }
           .ra-modal { padding: 25px 18px; }
           .ra-detail-list div { font-size: 11px; }
+          .ra-actions { flex-wrap: wrap; }
         }
       `}</style>
     </div>

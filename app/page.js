@@ -335,7 +335,7 @@ export default async function Home() {
             backgroundSize: logo
               ? "100% 100%, min(115vw, 1500px) auto"
               : "auto",
-            backgroundPosition: "center, right top",
+            backgroundPosition: "center, calc(50% + 55px) -180px",
             backgroundRepeat: "no-repeat",
           }}
         >

@@ -1,5 +1,5 @@
 
-const baseUrl = "https://aksara-bawana.vercel.app";
+const baseUrl = "https://aksarabawana.web.id";
 
 export default function robots() {
   return {

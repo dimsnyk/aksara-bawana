@@ -13,8 +13,9 @@ function formatDate(value) {
   });
 }
 
-export default function NewsPopup({ item }) {
+export default function NewsPopup({ item, variant = "default" }) {
   const [open, setOpen] = useState(false);
+  const featured = variant === "featured";
 
   useEffect(() => {
     if (!open) return;
@@ -34,24 +35,29 @@ export default function NewsPopup({ item }) {
 
   return (
     <>
-      <article className="hot-news-card reveal">
-        {item.cover_image ? (
-          <div className="hot-news-image">
-            <img src={item.cover_image} alt={item.title} />
-          </div>
-        ) : (
-          <div className="hot-news-placeholder">
-            <span>A.</span>
-            <small>AKSARA BAWANA MEDIA</small>
-          </div>
-        )}
+      <article
+        className={`hot-news-card ${
+          featured ? "hot-news-card-featured" : "hot-news-card-compact"
+        }`}
+      >
+        <div className="hot-news-image">
+          {item.cover_image ? (
+            <img src={item.cover_image} alt={item.title} loading="lazy" />
+          ) : (
+            <div className="hot-news-placeholder">
+              <span>A.</span>
+              <small>AKSARA BAWANA MEDIA</small>
+            </div>
+          )}
+
+          <span className="hot-news-image-category">
+            {item.category || "Berita"}
+          </span>
+        </div>
 
         <div className="hot-news-card-content">
           <div className="hot-news-meta">
-            <span>{item.category || "Berita"}</span>
-            <span>
-              {formatDate(item.published_at || item.created_at)}
-            </span>
+            <span>{formatDate(item.published_at || item.created_at)}</span>
           </div>
 
           <h3>{item.title}</h3>
@@ -61,17 +67,19 @@ export default function NewsPopup({ item }) {
               "Baca informasi dan cerita terbaru dari Aksara Bawana."}
           </p>
 
-          <div className="hot-news-author">
-            {item.author || "Redaksi Aksara Bawana"}
-          </div>
+          <div className="hot-news-card-footer">
+            <span className="hot-news-author">
+              {item.author || "Redaksi Aksara Bawana"}
+            </span>
 
-          <button
-            type="button"
-            className="hot-news-read-more"
-            onClick={() => setOpen(true)}
-          >
-            Baca selengkapnya <span>↗</span>
-          </button>
+            <button
+              type="button"
+              className="hot-news-read-more"
+              onClick={() => setOpen(true)}
+            >
+              Baca berita <span>↗</span>
+            </button>
+          </div>
         </div>
       </article>
 

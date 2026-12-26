@@ -15,9 +15,7 @@ async function readApiResponse(response) {
   const rawResponse = await response.text();
 
   if (!rawResponse) {
-    throw new Error(
-      `Server mengirim respons kosong. HTTP ${response.status}.`
-    );
+    throw new Error(`Server mengirim respons kosong. HTTP ${response.status}.`);
   }
 
   let result;
@@ -31,9 +29,7 @@ async function readApiResponse(response) {
   }
 
   if (!response.ok) {
-    throw new Error(
-      result.error || `Permintaan gagal. HTTP ${response.status}.`
-    );
+    throw new Error(result.error || `Permintaan gagal. HTTP ${response.status}.`);
   }
 
   return result;
@@ -48,6 +44,10 @@ export default function RecruitmentAdmin() {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
+
+  const [positions, setPositions] = useState([]);
+  const [newPosition, setNewPosition] = useState("");
+  const [positionLoading, setPositionLoading] = useState(false);
 
   const getToken = useCallback(async () => {
     const { data, error } = await supabase.auth.getSession();
@@ -76,7 +76,6 @@ export default function RecruitmentAdmin() {
       });
 
       const result = await readApiResponse(response);
-
       setApplications(result.applications || []);
     } catch (err) {
       console.error("Recruitment load error:", err);
@@ -86,9 +85,105 @@ export default function RecruitmentAdmin() {
     }
   }, [getToken]);
 
+  const loadPositions = useCallback(async () => {
+    try {
+      const token = await getToken();
+      if (!token) return;
+
+      const response = await fetch("/api/recruitment/positions", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+      });
+
+      const result = await readApiResponse(response);
+      setPositions(result.positions || []);
+    } catch (err) {
+      console.error("Recruitment positions error:", err);
+      setError(err.message || "Gagal memuat daftar divisi.");
+    }
+  }, [getToken]);
+
   useEffect(() => {
     loadApplications();
-  }, [loadApplications]);
+    loadPositions();
+  }, [loadApplications, loadPositions]);
+
+  async function savePosition(e) {
+    e.preventDefault();
+
+    const name = newPosition.trim();
+    if (!name || positionLoading) return;
+
+    setPositionLoading(true);
+    setError("");
+
+    try {
+      const token = await getToken();
+      if (!token) return;
+
+      const response = await fetch("/api/recruitment/positions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          action: "create",
+          name,
+        }),
+      });
+
+      const result = await readApiResponse(response);
+
+      setNewPosition("");
+      setPositions(result.positions || []);
+    } catch (err) {
+      console.error("Save position error:", err);
+      setError(err.message || "Gagal menambahkan divisi.");
+    } finally {
+      setPositionLoading(false);
+    }
+  }
+
+  async function deletePosition(position) {
+    if (
+      !window.confirm(
+        `Hapus divisi "${position.name}" dari pilihan pendaftaran?`
+      )
+    ) {
+      return;
+    }
+
+    setPositionLoading(true);
+    setError("");
+
+    try {
+      const token = await getToken();
+      if (!token) return;
+
+      const response = await fetch("/api/recruitment/positions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          action: "delete",
+          id: position.id,
+        }),
+      });
+
+      const result = await readApiResponse(response);
+      setPositions(result.positions || []);
+    } catch (err) {
+      console.error("Delete position error:", err);
+      setError(err.message || "Gagal menghapus divisi.");
+    } finally {
+      setPositionLoading(false);
+    }
+  }
 
   async function performAction(action, application) {
     if (processing) return;
@@ -208,7 +303,13 @@ export default function RecruitmentAdmin() {
             </span>
             <h1>Recruitment</h1>
           </div>
-          <button className="ra-refresh" onClick={loadApplications}>
+          <button
+            className="ra-refresh"
+            onClick={() => {
+              loadApplications();
+              loadPositions();
+            }}
+          >
             ↻ Perbarui Data
           </button>
         </header>
@@ -246,6 +347,57 @@ export default function RecruitmentAdmin() {
 
           {error && <div className="ra-error">{error}</div>}
 
+          <section className="ra-panel ra-position-panel">
+            <div className="ra-panel-heading">
+              <div>
+                <span className="ra-eyebrow">DIVISION MANAGEMENT</span>
+                <h2>Kelola Divisi / Posisi</h2>
+                <p>
+                  Tambahkan divisi yang tersedia untuk dipilih calon anggota
+                  saat mendaftar.
+                </p>
+              </div>
+            </div>
+
+            <form className="ra-position-form" onSubmit={savePosition}>
+              <input
+                type="text"
+                value={newPosition}
+                onChange={(e) => setNewPosition(e.target.value)}
+                placeholder="Contoh: Divisi Media dan Publikasi"
+                maxLength={100}
+                required
+              />
+              <button type="submit" disabled={positionLoading || !newPosition.trim()}>
+                {positionLoading ? "Memproses..." : "+ Tambah Divisi"}
+              </button>
+            </form>
+
+            <div className="ra-position-list">
+              {positions.length === 0 ? (
+                <div className="ra-position-empty">
+                  Belum ada divisi. Tambahkan divisi pertama.
+                </div>
+              ) : (
+                positions.map((position) => (
+                  <div className="ra-position-item" key={position.id}>
+                    <div>
+                      <strong>{position.name}</strong>
+                      <small>Aktif · Tersedia pada formulir pendaftaran</small>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => deletePosition(position)}
+                      disabled={positionLoading}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+
           <section className="ra-panel">
             <div className="ra-panel-heading">
               <div>
@@ -277,6 +429,8 @@ export default function RecruitmentAdmin() {
                   <thead>
                     <tr>
                       <th>Nama Pelamar</th>
+                      <th>Nomor HP</th>
+                      <th>Divisi</th>
                       <th>Pendidikan</th>
                       <th>Domisili</th>
                       <th>Tanggal Masuk</th>
@@ -291,6 +445,8 @@ export default function RecruitmentAdmin() {
                           <strong>{item.full_name}</strong>
                           <small>{item.nik}</small>
                         </td>
+                        <td>{item.phone || "-"}</td>
+                        <td>{item.division || "-"}</td>
                         <td>
                           {item.education}
                           <small>{item.major || "Jurusan tidak dicantumkan"}</small>
@@ -357,6 +513,8 @@ export default function RecruitmentAdmin() {
             <div className="ra-detail-list">
               <div><span>Nama Lengkap</span><strong>{selected.full_name}</strong></div>
               <div><span>NIK</span><strong>{selected.nik}</strong></div>
+              <div><span>Nomor HP</span><strong>{selected.phone || "-"}</strong></div>
+              <div><span>Divisi Dilamar</span><strong>{selected.division || "-"}</strong></div>
               <div><span>Pendidikan Terakhir</span><strong>{selected.education}</strong></div>
               <div><span>Jurusan</span><strong>{selected.major || "-"}</strong></div>
               <div><span>Domisili</span><strong>{selected.domicile}</strong></div>
@@ -511,10 +669,24 @@ export default function RecruitmentAdmin() {
         .ra-stats span, .ra-stats strong { display: block; }
         .ra-stats span { color: #84777b; font-size: 12px; }
         .ra-stats strong { font-size: 30px; margin-top: 10px; }
-        .ra-panel { background: white; border: 1px solid #eee7e8; border-radius: 9px; overflow: hidden; }
+        .ra-panel { background: white; border: 1px solid #eee7e8; border-radius: 9px; overflow: hidden; margin-bottom: 24px; }
         .ra-panel-heading { display: flex; align-items: center; justify-content: space-between; padding: 24px; border-bottom: 1px solid #eee7e8; }
         .ra-panel-heading h2 { margin: 8px 0 0; font-size: 19px; }
+        .ra-panel-heading p { color: #817579; font-size: 12px; margin: 8px 0 0; }
         .ra-panel-heading select { border: 1px solid #e5dadd; border-radius: 5px; padding: 10px; background: white; }
+        .ra-position-form { display: flex; gap: 10px; padding: 20px 24px; }
+        .ra-position-form input { flex: 1; min-width: 0; border: 1px solid #e5dadd; border-radius: 5px; padding: 12px 14px; font-size: 13px; outline: none; }
+        .ra-position-form input:focus { border-color: #8d354a; }
+        .ra-position-form button { border: 0; border-radius: 5px; padding: 12px 18px; background: #35131f; color: white; font-weight: 700; cursor: pointer; }
+        .ra-position-form button:disabled { opacity: .6; cursor: wait; }
+        .ra-position-list { padding: 0 24px 20px; display: grid; gap: 9px; }
+        .ra-position-item { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px 15px; border: 1px solid #eee7e8; border-radius: 6px; }
+        .ra-position-item strong, .ra-position-item small { display: block; }
+        .ra-position-item strong { font-size: 13px; }
+        .ra-position-item small { color: #96898d; font-size: 10px; margin-top: 5px; }
+        .ra-position-item button { border: 1px solid #eed5d5; background: white; color: #a32d38; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 11px; }
+        .ra-position-item button:disabled { opacity: .5; cursor: wait; }
+        .ra-position-empty { color: #8d8084; font-size: 12px; padding: 15px 0; }
         .ra-table-wrap { overflow-x: auto; }
         .ra-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
         .ra-table th { color: #8b7d81; font-size: 10px; letter-spacing: .7px; background: #fcfaf9; }
@@ -567,6 +739,9 @@ export default function RecruitmentAdmin() {
           .ra-stats span { font-size: 10px; }
           .ra-stats strong { font-size: 23px; }
           .ra-panel-heading { gap: 12px; flex-wrap: wrap; }
+          .ra-position-form { flex-direction: column; padding: 16px; }
+          .ra-position-list { padding: 0 16px 16px; }
+          .ra-position-item { align-items: flex-start; }
           .ra-modal { padding: 25px 18px; }
           .ra-detail-list div { font-size: 11px; }
         }

@@ -1,3 +1,4 @@
+
 import { createClient } from "@supabase/supabase-js";
 import ScrollReveal from "./ScrollReveal";
 import VisitorContactForm from "./VisitorContactForm";
@@ -51,6 +52,69 @@ function formatDate(value) {
   });
 }
 
+function ContactIcon({ type }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    width: "30",
+    height: "30",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.8",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": true,
+  };
+
+  if (type === "email") {
+    return (
+      <svg {...common}>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m3 7 9 6 9-6" />
+      </svg>
+    );
+  }
+
+  if (type === "whatsapp") {
+    return (
+      <svg {...common} fill="currentColor" stroke="none">
+        <path d="M12 2a9.8 9.8 0 0 0-8.4 14.85L2.3 22l5.3-1.38A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.08-1.12l-.3-.18-3.15.82.84-3.07-.2-.32A8 8 0 1 1 12 20Zm4.4-5.98c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.1-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.46-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.3.98 2.46c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.5.58.18 1.1.15 1.5.09.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" />
+      </svg>
+    );
+  }
+
+  if (type === "instagram") {
+    return (
+      <svg {...common}>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...common} fill="currentColor" stroke="none">
+      <path d="M19.6 7.1a5.7 5.7 0 0 1-3.5-1.2v8.2a6.1 6.1 0 1 1-6.1-6.1c.4 0 .8 0 1.2.1v3.3a2.8 2.8 0 1 0 1.7 2.6V2h3.3c.2 2.1 1.5 3.8 3.4 4.4v.7Z" />
+    </svg>
+  );
+}
+
+function normalizeSocialUrl(value, platform) {
+  if (!value) return "";
+
+  const input = String(value).trim();
+
+  if (/^https?:\/\//i.test(input)) return input;
+
+  const username = input.replace(/^@/, "");
+
+  if (platform === "instagram") {
+    return `https://www.instagram.com/${username}`;
+  }
+
+  return `https://www.tiktok.com/@${username}`;
+}
+
 export default async function Home() {
   const [{ data: contentData }, { data: newsData }] = await Promise.all([
     supabase
@@ -87,6 +151,9 @@ export default async function Home() {
   );
 
   const email = content.contact_email || "aksarabawana@gmail.com";
+  const phone = content.contact_phone || "";
+  const instagram = content.instagram || "";
+  const tiktok = content.tiktok || "";
   const logo = content.logo_url || "";
 
   const directorName = content.director_name || "";
@@ -103,6 +170,8 @@ export default async function Home() {
   const ecosystemDescription =
     content.ecosystem_description ||
     "Tiga ruang yang bergerak bersama untuk menghadirkan nilai, karya, dan perubahan.";
+
+  const whatsappNumber = phone.replace(/\D/g, "");
 
   return (
     <ScrollReveal>
@@ -130,7 +199,7 @@ export default async function Home() {
             <a href="#layanan">Unit Usaha</a>
             <a href="#berita">Berita</a>
             <a href="#surat-kerjasama">Surat Kerja Sama</a>
-            <a href="#komunikasi">Komunikasi</a>
+            <a href="#kontak-kami">Kontak Kami</a>
           </nav>
 
           <a href="/admin" className="login-button">
@@ -218,7 +287,7 @@ export default async function Home() {
 
             <p>{about}</p>
 
-            <a href="#komunikasi" className="text-link">
+            <a href="#kontak-kami" className="text-link">
               Mari berkolaborasi <span>↗</span>
             </a>
           </div>
@@ -337,38 +406,97 @@ export default async function Home() {
           </p>
         </section>
 
-        <section className="contact reveal" id="kolaborasi">
-          <div className="section-tag">06 / LET'S WORK TOGETHER</div>
+        <section className="contact contact-highlight reveal" id="kontak-kami">
+          <div className="contact-highlight-inner">
+            <div className="section-tag">06 / LET'S CONNECT</div>
 
-          <h2>
-            Punya ide?
-            <br />
-            <span>Mari wujudkan bersama.</span>
-          </h2>
+            <span className="contact-eyebrow">
+              ✳ WE ARE OPEN FOR COLLABORATION
+            </span>
 
-          <p>
-            Setiap kolaborasi dimulai dari sebuah percakapan.
-            Kami siap mendengar gagasanmu.
-          </p>
+            <h2>
+              Punya gagasan?
+              <br />
+              <span>Mari mulai percakapan.</span>
+            </h2>
 
-          <a href="#komunikasi" className="primary-button">
-            Kirim Pesan kepada Kami <span>↗</span>
-          </a>
+            <p className="contact-intro">
+              Jangan biarkan ide berhenti di kepala. Hubungi Aksara Bawana
+              dan mari ciptakan sesuatu yang berdampak bersama.
+            </p>
 
-          <div className="contact-details">
-            <p>Email: {email}</p>
+            <div className="contact-cards">
+              <a className="contact-card contact-email" href={`mailto:${email}`}>
+                <span className="contact-card-icon">
+                  <ContactIcon type="email" />
+                </span>
+                <span className="contact-card-label">EMAIL</span>
+                <strong>{email}</strong>
+                <span className="contact-card-action">Kirim email ↗</span>
+              </a>
 
-            {content.contact_phone && (
-              <p>WhatsApp: {content.contact_phone}</p>
-            )}
+              {phone && (
+                <a
+                  className="contact-card contact-whatsapp"
+                  href={
+                    whatsappNumber
+                      ? `https://wa.me/${whatsappNumber}`
+                      : undefined
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="contact-card-icon">
+                    <ContactIcon type="whatsapp" />
+                  </span>
+                  <span className="contact-card-label">WHATSAPP</span>
+                  <strong>{phone}</strong>
+                  <span className="contact-card-action">Hubungi kami ↗</span>
+                </a>
+              )}
 
-            {content.instagram && <p>Instagram: {content.instagram}</p>}
+              {instagram && (
+                <a
+                  className="contact-card contact-instagram"
+                  href={normalizeSocialUrl(instagram, "instagram")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="contact-card-icon">
+                    <ContactIcon type="instagram" />
+                  </span>
+                  <span className="contact-card-label">INSTAGRAM</span>
+                  <strong>{instagram}</strong>
+                  <span className="contact-card-action">Ikuti kami ↗</span>
+                </a>
+              )}
 
-            {content.tiktok && <p>TikTok: {content.tiktok}</p>}
+              {tiktok && (
+                <a
+                  className="contact-card contact-tiktok"
+                  href={normalizeSocialUrl(tiktok, "tiktok")}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="contact-card-icon">
+                    <ContactIcon type="tiktok" />
+                  </span>
+                  <span className="contact-card-label">TIKTOK</span>
+                  <strong>{tiktok}</strong>
+                  <span className="contact-card-action">Kunjungi profil ↗</span>
+                </a>
+              )}
+            </div>
+
+            <div className="contact-bottom-note">
+              AKSARA BAWANA <span>•</span> IDEAS INTO IMPACT.
+            </div>
           </div>
         </section>
 
-        <VisitorContactForm />
+        <div id="komunikasi">
+          <VisitorContactForm />
+        </div>
 
         <RecruitmentSection />
 

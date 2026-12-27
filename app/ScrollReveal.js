@@ -25,15 +25,24 @@ export default function ScrollReveal({ children, className = "" }) {
         heroHeading.setAttribute("aria-label", originalText);
         heroHeading.textContent = "";
 
+        // Bayangan hitam pada keseluruhan judul
+        heroHeading.style.textShadow =
+          "2px 3px 8px rgba(0, 0, 0, 0.85)";
+
         words.forEach((word, index) => {
           const span = document.createElement("span");
           span.className = "gsap-word";
           span.textContent = word;
           span.setAttribute("aria-hidden", "true");
 
-          if (/^aksara[.,!?;:]?$/i.test(word) || /^cakrawala[.,!?;:]?$/i.test(word)) {
-            span.style.color = "#F2C45E";
-          }
+          const isHighlight =
+            /^aksara[.,!?;:]?$/i.test(word) ||
+            /^cakrawala[.,!?;:]?$/i.test(word);
+
+          // Warna putih untuk kata biasa, kuning untuk kata khusus
+          span.style.color = isHighlight ? "#F2C45E" : "#FFFFFF";
+          span.style.textShadow =
+            "2px 3px 8px rgba(0, 0, 0, 0.85)";
 
           heroHeading.appendChild(span);
 
@@ -93,7 +102,6 @@ export default function ScrollReveal({ children, className = "" }) {
           }
         );
       });
-
     }, container);
 
     return () => ctx.revert();

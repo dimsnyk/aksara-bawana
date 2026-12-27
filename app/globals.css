@@ -8811,3 +8811,18 @@ html {
     transition: none;
   }
 }
+/* GSAP SCROLL ANIMATION */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.gsap-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}

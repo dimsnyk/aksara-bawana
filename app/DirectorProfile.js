@@ -236,6 +236,7 @@ export default function DirectorProfile({
           min-width: 0;
         }
 
+        /* KOTAK PROFIL */
         .director-profile-wide .director-caption {
           flex: 1 1 0%;
           width: auto;
@@ -245,15 +246,16 @@ export default function DirectorProfile({
 
           display: flex;
           flex-direction: column;
-          align-items: flex-start;
+          align-items: center;
           justify-content: center;
 
           padding: 30px 38px;
-          text-align: left;
+          text-align: center;
           overflow: hidden;
           gap: 8px;
         }
 
+        /* NAMA DIREKTUR */
         .director-profile-wide .director-caption h2 {
           display: block;
           width: 100%;
@@ -262,6 +264,7 @@ export default function DirectorProfile({
           box-sizing: border-box;
 
           margin: 0;
+          text-align: center;
           font-size: clamp(18px, 2vw, 27px);
           line-height: 1.3;
           white-space: normal;
@@ -269,8 +272,11 @@ export default function DirectorProfile({
           word-break: normal;
         }
 
+        /* JABATAN */
         .director-profile-wide .director-caption p {
+          width: 100%;
           margin: 0;
+          text-align: center;
           font-size: 15px;
           line-height: 1.4;
         }
@@ -307,12 +313,14 @@ export default function DirectorProfile({
           .director-profile-wide .director-caption h2 {
             font-size: clamp(13px, 3.8vw, 19px);
             line-height: 1.3;
+            text-align: center;
             white-space: normal;
             overflow-wrap: anywhere;
           }
 
           .director-profile-wide .director-caption p {
             font-size: 11px;
+            text-align: center;
           }
         }
       `}</style>

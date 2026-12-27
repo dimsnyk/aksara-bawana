@@ -1,4 +1,3 @@
-
 import { createClient } from "@supabase/supabase-js";
 import ScrollReveal from "./ScrollReveal";
 import VisitorContactForm from "./VisitorContactForm";
@@ -191,7 +190,8 @@ export default async function Home() {
   return (
     <ScrollReveal>
       <main>
-        <header className="navbar">
+        {/* FLOATING PILL NAVBAR */}
+        <header className="navbar floating-navbar">
           <a className="brand" href="/">
             {logo ? (
               <img

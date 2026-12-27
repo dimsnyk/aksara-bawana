@@ -15,49 +15,43 @@ export default function ScrollReveal({ children, className = "" }) {
     if (!container) return;
 
     const ctx = gsap.context(() => {
-      // ANIMASI JUDUL PER KATA
+      // JUDUL MUNCUL PER KATA
       const headings = gsap.utils.toArray(
         ".reveal h1, .reveal h2, .reveal h3, .reveal h4"
       );
 
       headings.forEach((heading) => {
-        // Hindari merusak heading yang memiliki elemen HTML di dalamnya
         if (heading.children.length > 0) return;
 
+        const words = heading.textContent.trim().split(/\s+/);
+        if (!words.length) return;
+
         const originalText = heading.textContent.trim();
-        if (!originalText) return;
-
-        const words = originalText.split(/\s+/);
-
         heading.setAttribute("aria-label", originalText);
         heading.textContent = "";
 
-        words.forEach((word, index) => {
+        words.forEach((word) => {
           const span = document.createElement("span");
+          span.className = "gsap-word";
           span.textContent = word;
           span.setAttribute("aria-hidden", "true");
-
-          span.style.display = "inline-block";
-          span.style.marginRight = "0.25em";
-
           heading.appendChild(span);
+          heading.appendChild(document.createTextNode(" "));
         });
 
-        const wordElements = heading.querySelectorAll("span");
-
         gsap.fromTo(
-          wordElements,
+          heading.querySelectorAll(".gsap-word"),
           {
             autoAlpha: 0,
-            y: 35,
-            rotateX: -35,
+            y: 30,
+            rotateX: -25,
           },
           {
             autoAlpha: 1,
             y: 0,
             rotateX: 0,
             duration: 0.65,
-            stagger: 0.09,
+            stagger: 0.1,
             ease: "power3.out",
             scrollTrigger: {
               trigger: heading,
@@ -68,7 +62,7 @@ export default function ScrollReveal({ children, className = "" }) {
         );
       });
 
-      // ANIMASI ELEMEN MASUK SATU PER SATU
+      // ELEMEN MUNCUL BERURUTAN
       const elements = gsap.utils.toArray(".reveal");
 
       elements.forEach((element) => {
@@ -76,12 +70,12 @@ export default function ScrollReveal({ children, className = "" }) {
           element,
           {
             autoAlpha: 0,
-            y: 45,
+            y: 40,
           },
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.85,
+            duration: 0.8,
             ease: "power3.out",
             clearProps: "transform",
             scrollTrigger: {
@@ -94,9 +88,7 @@ export default function ScrollReveal({ children, className = "" }) {
       });
     }, container);
 
-    return () => {
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, []);
 
   return (

@@ -223,15 +223,13 @@ export default function DirectorProfile({
       )}
 
       <style jsx>{`
-        /* AREA PROFIL LEADER */
         .director-profile-wide {
           position: relative;
-          top: -65px;
+          top: -130px;
           width: min(1100px, calc(100vw - 48px));
           max-width: 1100px;
           min-width: 0;
           box-sizing: border-box;
-
           display: flex;
           flex-direction: row;
           align-items: center;
@@ -239,38 +237,32 @@ export default function DirectorProfile({
           gap: 28px;
         }
 
-        /* FOTO: TIDAK MENGUBAH UKURAN ASLI */
         .director-profile-wide .director-profile-trigger {
           flex: 0 0 auto;
           min-width: 0;
         }
 
-        /* SHAPE KARTU MERAH: DIPANJANGKAN */
         .director-profile-wide .director-caption {
           flex: 1 1 0%;
           width: auto;
           min-width: 0;
           max-width: none;
           box-sizing: border-box;
-
           display: flex;
           flex-direction: column;
           align-items: flex-start;
           justify-content: center;
-
           padding: 24px 34px;
           text-align: left;
           overflow: hidden;
         }
 
-        /* NAMA DIREKTUR */
         .director-profile-wide .director-caption h2 {
           display: block;
           width: 100%;
           max-width: 100%;
           min-width: 0;
           box-sizing: border-box;
-
           margin: 8px 0;
           font-size: clamp(18px, 2vw, 27px);
           line-height: 1.25;
@@ -284,7 +276,6 @@ export default function DirectorProfile({
           line-height: 1.4;
         }
 
-        /* TABLET */
         @media (min-width: 701px) and (max-width: 1100px) {
           .director-profile-wide {
             width: calc(100vw - 40px);
@@ -300,10 +291,9 @@ export default function DirectorProfile({
           }
         }
 
-        /* MOBILE */
         @media (max-width: 700px) {
           .director-profile-wide {
-            top: -38px;
+            top: -75px;
             width: calc(100vw - 24px);
             max-width: none;
             gap: 12px;

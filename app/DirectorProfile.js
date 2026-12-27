@@ -74,14 +74,8 @@ export default function DirectorProfile({
           className="director-caption director-caption-trigger"
           onClick={() => setOpen(true)}
         >
-          <span className="director-caption-label">
-            LEADERSHIP PROFILE
-          </span>
           <h2>{name || "Aksara Bawana"}</h2>
-          <p>{title}</p>
-          <span className="director-profile-hint">
-            Lihat profil lengkap ↗
-          </span>
+          <p>{title || "Pimpinan / Direktur"}</p>
         </button>
       </div>
 
@@ -248,13 +242,16 @@ export default function DirectorProfile({
           min-width: 0;
           max-width: none;
           box-sizing: border-box;
+
           display: flex;
           flex-direction: column;
           align-items: flex-start;
           justify-content: center;
-          padding: 24px 34px;
+
+          padding: 30px 38px;
           text-align: left;
           overflow: hidden;
+          gap: 8px;
         }
 
         .director-profile-wide .director-caption h2 {
@@ -263,9 +260,10 @@ export default function DirectorProfile({
           max-width: 100%;
           min-width: 0;
           box-sizing: border-box;
-          margin: 8px 0;
+
+          margin: 0;
           font-size: clamp(18px, 2vw, 27px);
-          line-height: 1.25;
+          line-height: 1.3;
           white-space: normal;
           overflow-wrap: break-word;
           word-break: normal;
@@ -273,6 +271,7 @@ export default function DirectorProfile({
 
         .director-profile-wide .director-caption p {
           margin: 0;
+          font-size: 15px;
           line-height: 1.4;
         }
 
@@ -283,7 +282,7 @@ export default function DirectorProfile({
           }
 
           .director-profile-wide .director-caption {
-            padding: 20px 24px;
+            padding: 25px 26px;
           }
 
           .director-profile-wide .director-caption h2 {
@@ -301,22 +300,19 @@ export default function DirectorProfile({
 
           .director-profile-wide .director-caption {
             flex: 1 1 0%;
-            padding: 15px 13px;
+            padding: 20px 15px;
+            gap: 6px;
           }
 
           .director-profile-wide .director-caption h2 {
             font-size: clamp(13px, 3.8vw, 19px);
-            line-height: 1.25;
+            line-height: 1.3;
             white-space: normal;
             overflow-wrap: anywhere;
           }
 
-          .director-profile-wide .director-caption-label {
-            font-size: 9px;
-          }
-
-          .director-profile-wide .director-profile-hint {
-            font-size: 10px;
+          .director-profile-wide .director-caption p {
+            font-size: 11px;
           }
         }
       `}</style>

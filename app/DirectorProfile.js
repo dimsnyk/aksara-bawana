@@ -48,7 +48,7 @@ export default function DirectorProfile({
 
   return (
     <>
-      <div className="hero-director">
+      <div className="hero-director director-profile-wide">
         <button
           type="button"
           className="director-profile-trigger"
@@ -221,6 +221,99 @@ export default function DirectorProfile({
           </section>
         </div>
       )}
+
+      <style jsx>{`
+        .director-profile-wide {
+          width: min(680px, calc(100% - 40px));
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 22px;
+          transform: translateY(-55px);
+        }
+
+        .director-profile-wide .director-profile-trigger {
+          flex: 0 0 120px;
+          width: 120px;
+          height: 120px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .director-profile-wide .director-photo,
+        .director-profile-wide .director-photo-placeholder {
+          width: 120px;
+          height: 120px;
+          object-fit: cover;
+          flex-shrink: 0;
+        }
+
+        .director-profile-wide .director-caption {
+          flex: 1;
+          min-width: 0;
+          width: auto;
+          text-align: left;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          padding: 16px 0;
+        }
+
+        .director-profile-wide .director-caption h2 {
+          width: 100%;
+          font-size: clamp(19px, 2vw, 27px);
+          line-height: 1.2;
+          margin: 7px 0;
+          white-space: normal;
+          overflow-wrap: break-word;
+          word-break: normal;
+        }
+
+        .director-profile-wide .director-caption p {
+          margin: 0;
+          line-height: 1.4;
+        }
+
+        @media (max-width: 700px) {
+          .director-profile-wide {
+            width: calc(100% - 36px);
+            gap: 13px;
+            transform: translateY(-30px);
+          }
+
+          .director-profile-wide .director-profile-trigger {
+            flex-basis: 86px;
+            width: 86px;
+            height: 86px;
+          }
+
+          .director-profile-wide .director-photo,
+          .director-profile-wide .director-photo-placeholder {
+            width: 86px;
+            height: 86px;
+          }
+
+          .director-profile-wide .director-caption {
+            padding: 8px 0;
+          }
+
+          .director-profile-wide .director-caption h2 {
+            font-size: clamp(16px, 4.5vw, 21px);
+            line-height: 1.2;
+          }
+
+          .director-profile-wide .director-caption-label {
+            font-size: 9px;
+          }
+
+          .director-profile-wide .director-profile-hint {
+            font-size: 10px;
+          }
+        }
+      `}</style>
     </>
   );
 }

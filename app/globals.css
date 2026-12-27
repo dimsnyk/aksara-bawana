@@ -8550,3 +8550,264 @@ a {
     height: 38px;
   }
 }
+/* =========================================
+   FLOATING PILL NAVBAR - AKSARA BAWANA
+========================================= */
+
+html {
+  scroll-padding-top: 100px;
+}
+
+.navbar.floating-navbar {
+  position: fixed;
+  z-index: 9999;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 48px), 1320px);
+  min-height: 68px;
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+
+  background: rgba(255, 250, 245, 0.76);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+
+  box-shadow:
+    0 12px 38px rgba(57, 11, 27, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+  transition:
+    width 0.3s ease,
+    min-height 0.3s ease,
+    padding 0.3s ease,
+    top 0.3s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.navbar.floating-navbar .brand {
+  flex: 0 0 auto;
+  gap: 9px;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: 1.7px;
+}
+
+.navbar.floating-navbar .navbar-logo,
+.navbar.floating-navbar .brand-mark {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+}
+
+.navbar.floating-navbar nav {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 27px);
+  flex: 1 1 auto;
+}
+
+.navbar.floating-navbar nav a {
+  flex: 0 0 auto;
+  padding: 9px 0;
+  color: #615258;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.navbar.floating-navbar nav a:hover {
+  color: var(--red);
+}
+
+.navbar.floating-navbar .login-button {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(142, 24, 56, 0.12);
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(142, 24, 56, 0.18);
+}
+
+.navbar.floating-navbar .login-button:hover {
+  background: var(--coral);
+  transform: translateY(-2px);
+}
+
+/* Navbar mengecil ketika halaman di-scroll */
+@supports (animation-timeline: scroll()) {
+  .navbar.floating-navbar {
+    animation: floating-navbar-compact 1s linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 180px;
+  }
+
+  @keyframes floating-navbar-compact {
+    from {
+      top: 18px;
+      width: min(calc(100% - 48px), 1320px);
+      min-height: 68px;
+      padding: 10px 22px;
+      background-color: rgba(255, 250, 245, 0.76);
+      box-shadow:
+        0 12px 38px rgba(57, 11, 27, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    to {
+      top: 10px;
+      width: min(calc(100% - 72px), 1160px);
+      min-height: 56px;
+      padding: 6px 18px;
+      background-color: rgba(255, 250, 245, 0.9);
+      box-shadow:
+        0 8px 26px rgba(57, 11, 27, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    }
+  }
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+  .navbar.floating-navbar {
+    width: calc(100% - 32px);
+    gap: 14px;
+    padding-inline: 17px;
+  }
+
+  .navbar.floating-navbar nav {
+    gap: clamp(9px, 1.4vw, 16px);
+  }
+
+  .navbar.floating-navbar nav a {
+    font-size: 10px;
+  }
+
+  .navbar.floating-navbar .brand {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  html {
+    scroll-padding-top: 125px;
+  }
+
+  .navbar.floating-navbar {
+    top: 10px;
+    width: calc(100% - 20px);
+    min-height: 0;
+    padding: 9px 12px 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 5px 10px;
+    border-radius: 25px;
+  }
+
+  .navbar.floating-navbar .brand {
+    gap: 7px;
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .navbar.floating-navbar .navbar-logo,
+  .navbar.floating-navbar .brand-mark {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .navbar.floating-navbar .brand-mark {
+    font-size: 21px;
+    border-radius: 11px 11px 11px 3px;
+  }
+
+  .navbar.floating-navbar .login-button {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .navbar.floating-navbar .login-button svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .navbar.floating-navbar nav {
+    order: 3;
+    width: 100%;
+    flex: 0 0 100%;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 5px 2px 1px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .navbar.floating-navbar nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navbar.floating-navbar nav a {
+    flex: 0 0 auto;
+    padding: 5px 0;
+    font-size: 10px;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .navbar.floating-navbar {
+      animation-name: floating-navbar-compact-mobile;
+      animation-duration: 1s;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 180px;
+    }
+
+    @keyframes floating-navbar-compact-mobile {
+      from {
+        top: 10px;
+        width: calc(100% - 20px);
+        padding: 9px 12px 8px;
+        background-color: rgba(255, 250, 245, 0.76);
+      }
+
+      to {
+        top: 6px;
+        width: calc(100% - 32px);
+        padding: 7px 10px 6px;
+        background-color: rgba(255, 250, 245, 0.93);
+      }
+    }
+  }
+}
+
+/* Menghormati pengaturan pengurangan animasi */
+@media (prefers-reduced-motion: reduce) {
+  .navbar.floating-navbar {
+    animation: none !important;
+    transition: none;
+  }
+}

@@ -8836,7 +8836,7 @@ html {
 .hero h2,
 .hero-title,
 .hero-title h1 {
-  font-family: "Aptos", "Arial", sans-serif !important;
+  font-family: "Aptos", sans-serif !important;
   color: #ffffff !important;
   text-shadow:
     1px 1px 0 #222,

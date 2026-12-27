@@ -15,69 +15,76 @@ export default function ScrollReveal({ children, className = "" }) {
     if (!container) return;
 
     const ctx = gsap.context(() => {
-      // JUDUL MUNCUL PER KATA
-      const headings = gsap.utils.toArray(
-        ".reveal h1, .reveal h2, .reveal h3, .reveal h4"
-      );
+      // ANIMASI JUDUL HERO PER KATA
+      const heroHeading = container.querySelector(".hero-content h1");
 
-      headings.forEach((heading) => {
-        if (heading.children.length > 0) return;
+      if (heroHeading) {
+        const originalText = heroHeading.textContent.trim();
+        const words = originalText.split(/\s+/);
 
-        const words = heading.textContent.trim().split(/\s+/);
-        if (!words.length) return;
+        heroHeading.setAttribute("aria-label", originalText);
+        heroHeading.textContent = "";
 
-        const originalText = heading.textContent.trim();
-        heading.setAttribute("aria-label", originalText);
-        heading.textContent = "";
-
-        words.forEach((word) => {
+        words.forEach((word, index) => {
           const span = document.createElement("span");
           span.className = "gsap-word";
           span.textContent = word;
           span.setAttribute("aria-hidden", "true");
-          heading.appendChild(span);
-          heading.appendChild(document.createTextNode(" "));
+
+          if (/^aksara[.,!?;:]?$/i.test(word) || /^cakrawala[.,!?;:]?$/i.test(word)) {
+            span.style.color = "#F2C45E";
+          }
+
+          heroHeading.appendChild(span);
+
+          if (index !== words.length - 1) {
+            heroHeading.appendChild(document.createTextNode(" "));
+          }
         });
 
         gsap.fromTo(
-          heading.querySelectorAll(".gsap-word"),
+          heroHeading.querySelectorAll(".gsap-word"),
           {
             autoAlpha: 0,
-            y: 30,
+            y: 35,
             rotateX: -25,
           },
           {
             autoAlpha: 1,
             y: 0,
             rotateX: 0,
-            duration: 0.65,
-            stagger: 0.1,
+            duration: 0.7,
+            stagger: 0.12,
             ease: "power3.out",
             scrollTrigger: {
-              trigger: heading,
+              trigger: heroHeading,
               start: "top 88%",
               toggleActions: "play none none none",
             },
           }
         );
-      });
+      }
 
-      // ELEMEN MUNCUL BERURUTAN
-      const elements = gsap.utils.toArray(".reveal");
+      // ANIMASI ELEMEN SATU PER SATU
+      const elements = gsap.utils.toArray(
+        ".intro-video, .intro-copy, .content-values article, .services-heading, .business-unit-card, .hot-news-heading, .hot-news-featured, .hot-news-secondary, .partnership-document > *, .statement > *, .contact-highlight-inner > *, .footer > *"
+      );
 
-      elements.forEach((element) => {
+      elements.forEach((element, index) => {
+        if (element.closest(".hero")) return;
+
         gsap.fromTo(
           element,
           {
             autoAlpha: 0,
-            y: 40,
+            y: 35,
           },
           {
             autoAlpha: 1,
             y: 0,
             duration: 0.8,
+            delay: 0.04 * (index % 4),
             ease: "power3.out",
-            clearProps: "transform",
             scrollTrigger: {
               trigger: element,
               start: "top 90%",
@@ -86,6 +93,7 @@ export default function ScrollReveal({ children, className = "" }) {
           }
         );
       });
+
     }, container);
 
     return () => ctx.revert();

@@ -1,10 +1,18 @@
+
 import { createClient } from "@supabase/supabase-js";
+import { DM_Sans } from "next/font/google";
 import ScrollReveal from "./ScrollReveal";
 import VisitorContactForm from "./VisitorContactForm";
 import BusinessUnits from "./BusinessUnits";
 import DirectorProfile from "./DirectorProfile";
 import NewsPopup from "./NewsPopup";
 import RecruitmentSection from "./RecruitmentSection";
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +47,35 @@ function getYouTubeEmbedUrl(url) {
   } catch {
     return "";
   }
+}
+
+// MENONJOLKAN KATA AKSARA DAN CAKRAWALA
+function renderHeroTitle(value) {
+  const words = String(value || "").split(/(\s+)/);
+
+  return words.map((word, index) => {
+    const match = word.match(/^(Aksara|Cakrawala)([.,!?;:]*)$/i);
+
+    if (match) {
+      return (
+        <span
+          key={index}
+          className="hero-highlight-word"
+          style={{
+            color: "#F2C45E",
+            fontFamily: "inherit",
+            fontWeight: "inherit",
+            display: "inline-block",
+          }}
+        >
+          {match[1]}
+          {match[2]}
+        </span>
+      );
+    }
+
+    return word;
+  });
 }
 
 function ContactIcon({ type }) {
@@ -189,7 +226,7 @@ export default async function Home() {
 
   return (
     <ScrollReveal>
-      <main>
+      <main className={dmSans.className}>
         {/* FLOATING PILL NAVBAR */}
         <header className="navbar floating-navbar">
           <a className="brand" href="/">
@@ -241,12 +278,21 @@ export default async function Home() {
           }
         >
           <div className="hero-content">
-            <div className="hero-label">
+            <div
+              className="hero-label"
+              style={{
+                color: "#FFFFFF",
+                textShadow:
+                  "0 1px 0 rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.85), 0 0 10px rgba(0,0,0,0.4)",
+                fontWeight: 700,
+                letterSpacing: "0.16em",
+              }}
+            >
               <span className="live-dot" />
               CREATIVE PARTNERSHIP & COLLABORATION
             </div>
 
-            <h1>{slogan}</h1>
+            <h1>{renderHeroTitle(slogan)}</h1>
             <p>{description}</p>
 
             <div className="hero-actions">

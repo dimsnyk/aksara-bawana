@@ -7,6 +7,7 @@ import BusinessUnits from "./BusinessUnits";
 import DirectorProfile from "./DirectorProfile";
 import NewsPopup from "./NewsPopup";
 import RecruitmentSection from "./RecruitmentSection";
+import PartnershipApplication from "./PartnershipApplication";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -49,7 +50,6 @@ function getYouTubeEmbedUrl(url) {
   }
 }
 
-// MENONJOLKAN KATA AKSARA DAN CAKRAWALA
 function renderHeroTitle(value) {
   const words = String(value || "").split(/(\s+)/);
 
@@ -227,7 +227,6 @@ export default async function Home() {
   return (
     <ScrollReveal>
       <main className={dmSans.className}>
-        {/* FLOATING PILL NAVBAR */}
         <header className="navbar floating-navbar">
           <a className="brand" href="/">
             {logo ? (
@@ -392,7 +391,6 @@ export default async function Home() {
           <BusinessUnits units={content.business_units} />
         </section>
 
-        {/* AB'S NEWS */}
         <section
           className="hot-news hot-news-editorial reveal"
           id="berita"
@@ -480,36 +478,9 @@ export default async function Home() {
           </div>
         </section>
 
-        <section
-          className="partnership-document reveal"
-          id="surat-kerjasama"
-        >
-          <div className="section-tag">04 / PARTNERSHIP DOCUMENT</div>
-
-          <h2>
-            {content.partnership_title || "Jalin Kerja Sama Bersama Kami"}
-          </h2>
-
-          <p>
-            {content.partnership_description ||
-              "Unduh dokumen resmi permohonan kerja sama Aksara Bawana."}
-          </p>
-
-          {content.partnership_file ? (
-            <a
-              href={content.partnership_file}
-              target="_blank"
-              rel="noreferrer"
-              className="primary-button"
-            >
-              Unduh Surat Kerja Sama ↗
-            </a>
-          ) : (
-            <p className="partnership-unavailable">
-              Dokumen surat kerja sama sedang dipersiapkan.
-            </p>
-          )}
-        </section>
+        <div id="surat-kerjasama">
+          <PartnershipApplication />
+        </div>
 
         <section className="statement reveal">
           <div className="statement-shape">✳</div>

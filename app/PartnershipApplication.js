@@ -39,6 +39,7 @@ function formatDate(value) {
 }
 
 export default function PartnershipApplication() {
+  const [open, setOpen] = useState(false);
   const [form, setForm] = useState(initialForm);
   const [logoUrl, setLogoUrl] = useState("");
   const [application, setApplication] = useState(null);
@@ -60,6 +61,26 @@ export default function PartnershipApplication() {
 
     loadLogo();
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleEscape(event) {
+      if (event.key === "Escape" && !loading) {
+        setOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [open, loading]);
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -111,460 +132,506 @@ export default function PartnershipApplication() {
     setApplication(null);
     setForm(initialForm);
     setError("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function closeModal() {
+    if (loading) return;
+    setOpen(false);
   }
 
   return (
     <section className="partnership-application">
-      {!application ? (
-        <div className="pa-container">
-          <div className="pa-heading">
-            <span className="pa-eyebrow">04 / PARTNERSHIP DOCUMENT</span>
-            <h2>Jalin Kerja Sama Bersama Kami</h2>
-            <p>
-              Sampaikan rencana kolaborasi Anda melalui formulir berikut.
-              Setiap pengajuan akan tercatat dan memperoleh nomor surat resmi
-              Aksara Bawana.
-            </p>
-          </div>
+      <div className="pa-invitation">
+        <span className="pa-eyebrow">04 / PARTNERSHIP DOCUMENT</span>
+        <h2>Jalin Kerja Sama Bersama Kami</h2>
+        <p>
+          Punya gagasan dan rencana kolaborasi? Mari bangun peluang
+          bersama Aksara Bawana melalui pengajuan kerja sama resmi.
+        </p>
 
-          <form className="pa-form" onSubmit={handleSubmit}>
-            <div className="pa-section-title">
-              <span>01</span>
+        <button
+          type="button"
+          className="pa-open-button"
+          onClick={() => setOpen(true)}
+        >
+          Ajukan Kerja Sama <span>↗</span>
+        </button>
+      </div>
+
+      {open && (
+        <div
+          className="pa-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeModal();
+            }
+          }}
+        >
+          <div
+            className="pa-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pa-modal-title"
+          >
+            <div className="pa-modal-header">
               <div>
-                <h3>Identitas Instansi</h3>
-                <p>Informasi instansi atau perusahaan pengaju.</p>
+                <span className="pa-eyebrow">AKSARA BAWANA / PARTNERSHIP</span>
+                <h2 id="pa-modal-title">
+                  {application ? "Dokumen Pengajuan" : "Formulir Kerja Sama"}
+                </h2>
               </div>
-            </div>
 
-            <div className="pa-grid">
-              <label className="pa-field pa-full">
-                Nama Instansi / Perusahaan *
-                <input
-                  name="institution_name"
-                  value={form.institution_name}
-                  onChange={updateField}
-                  required
-                  maxLength={200}
-                  placeholder="Nama instansi atau perusahaan"
-                />
-              </label>
-
-              <label className="pa-field pa-full">
-                Alamat Instansi
-                <textarea
-                  name="institution_address"
-                  value={form.institution_address}
-                  onChange={updateField}
-                  rows={2}
-                  maxLength={1000}
-                  placeholder="Alamat lengkap instansi"
-                />
-              </label>
-
-              <label className="pa-field pa-full">
-                Perihal Pengajuan *
-                <input
-                  name="subject"
-                  value={form.subject}
-                  onChange={updateField}
-                  required
-                  maxLength={250}
-                  placeholder="Contoh: Permohonan Kerja Sama Publikasi"
-                />
-              </label>
-            </div>
-
-            <div className="pa-section-title">
-              <span>02</span>
-              <div>
-                <h3>Rencana Kerja Sama</h3>
-                <p>Jelaskan bentuk dan rencana kolaborasi yang diajukan.</p>
-              </div>
-            </div>
-
-            <div className="pa-grid">
-              <label className="pa-field pa-full">
-                Bentuk Kerja Sama *
-                <textarea
-                  name="cooperation_type"
-                  value={form.cooperation_type}
-                  onChange={updateField}
-                  required
-                  rows={3}
-                  maxLength={2000}
-                  placeholder="Jelaskan bentuk kerja sama yang diinginkan."
-                />
-              </label>
-
-              <label className="pa-field">
-                Ruang Lingkup — Pihak Pertama *
-                <textarea
-                  name="scope_first_party"
-                  value={form.scope_first_party}
-                  onChange={updateField}
-                  required
-                  rows={4}
-                  maxLength={2000}
-                  placeholder="Kontribusi atau fasilitas dari pihak pertama."
-                />
-              </label>
-
-              <label className="pa-field">
-                Ruang Lingkup — Pihak Kedua *
-                <textarea
-                  name="scope_second_party"
-                  value={form.scope_second_party}
-                  onChange={updateField}
-                  required
-                  rows={4}
-                  maxLength={2000}
-                  placeholder="Kontribusi atau fasilitas dari pihak kedua."
-                />
-              </label>
-
-              <label className="pa-field">
-                Waktu Pelaksanaan *
-                <input
-                  name="implementation_period"
-                  value={form.implementation_period}
-                  onChange={updateField}
-                  required
-                  maxLength={200}
-                  placeholder="Tanggal atau periode pelaksanaan"
-                />
-              </label>
-
-              <label className="pa-field">
-                Lokasi Pelaksanaan *
-                <input
-                  name="implementation_location"
-                  value={form.implementation_location}
-                  onChange={updateField}
-                  required
-                  maxLength={250}
-                  placeholder="Lokasi kegiatan"
-                />
-              </label>
-
-              <label className="pa-field pa-full">
-                Tujuan dan Manfaat Kerja Sama *
-                <textarea
-                  name="purpose_benefit"
-                  value={form.purpose_benefit}
-                  onChange={updateField}
-                  required
-                  rows={4}
-                  maxLength={3000}
-                  placeholder="Jelaskan tujuan serta manfaat bagi kedua belah pihak."
-                />
-              </label>
-            </div>
-
-            <div className="pa-section-title">
-              <span>03</span>
-              <div>
-                <h3>Narahubung</h3>
-                <p>Kontak yang dapat dihubungi untuk koordinasi.</p>
-              </div>
-            </div>
-
-            <div className="pa-grid">
-              <label className="pa-field">
-                Nama Narahubung *
-                <input
-                  name="contact_name"
-                  value={form.contact_name}
-                  onChange={updateField}
-                  required
-                  maxLength={150}
-                  placeholder="Nama lengkap"
-                />
-              </label>
-
-              <label className="pa-field">
-                Jabatan *
-                <input
-                  name="contact_position"
-                  value={form.contact_position}
-                  onChange={updateField}
-                  required
-                  maxLength={150}
-                  placeholder="Jabatan"
-                />
-              </label>
-
-              <label className="pa-field">
-                Nomor Telepon *
-                <input
-                  name="contact_phone"
-                  value={form.contact_phone}
-                  onChange={updateField}
-                  required
-                  maxLength={30}
-                  placeholder="08xxxxxxxxxx"
-                />
-              </label>
-
-              <label className="pa-field">
-                Email *
-                <input
-                  type="email"
-                  name="contact_email"
-                  value={form.contact_email}
-                  onChange={updateField}
-                  required
-                  maxLength={200}
-                  placeholder="nama@email.com"
-                />
-              </label>
-            </div>
-
-            <div className="pa-section-title">
-              <span>04</span>
-              <div>
-                <h3>Penanggung Jawab Pengajuan</h3>
-                <p>Nama pimpinan yang akan dicantumkan pada dokumen.</p>
-              </div>
-            </div>
-
-            <div className="pa-grid">
-              <label className="pa-field">
-                Nama Pimpinan *
-                <input
-                  name="signatory_name"
-                  value={form.signatory_name}
-                  onChange={updateField}
-                  required
-                  maxLength={150}
-                  placeholder="Nama pimpinan instansi"
-                />
-              </label>
-
-              <label className="pa-field">
-                Jabatan Pimpinan *
-                <input
-                  name="signatory_position"
-                  value={form.signatory_position}
-                  onChange={updateField}
-                  required
-                  maxLength={150}
-                  placeholder="Jabatan pimpinan"
-                />
-              </label>
-            </div>
-
-            {error && <div className="pa-error">{error}</div>}
-
-            <div className="pa-submit-area">
-              <p>
-                Pastikan seluruh informasi telah benar sebelum mengirim
-                pengajuan.
-              </p>
-              <button type="submit" disabled={loading}>
-                {loading ? "Mengirim Pengajuan..." : "Kirim Pengajuan Kerja Sama"}
-                {!loading && <span>↗</span>}
-              </button>
-            </div>
-          </form>
-        </div>
-      ) : (
-        <div className="pa-success">
-          <div className="pa-success-message">
-            <div className="pa-success-icon">✓</div>
-            <h2>Pengajuan Berhasil Dikirim</h2>
-            <p>
-              Pengajuan Anda telah tercatat. Dokumen resmi dengan nomor surat
-              berikut sudah dapat dicetak.
-            </p>
-            <strong>{application.letter_number}</strong>
-            <div className="pa-success-actions">
-              <button type="button" onClick={handlePrint}>
-                Cetak / Simpan PDF
-              </button>
               <button
                 type="button"
-                className="pa-secondary-button"
-                onClick={handleNewApplication}
+                className="pa-close-button"
+                onClick={closeModal}
+                disabled={loading}
+                aria-label="Tutup popup"
               >
-                Buat Pengajuan Baru
+                ×
               </button>
             </div>
-          </div>
 
-          <div id="partnership-print" className="pa-document">
-            <header className="pa-letterhead">
-              {logoUrl && (
-                <img
-                  className="pa-document-logo"
-                  src={logoUrl}
-                  alt="Logo Aksara Bawana"
-                />
-              )}
+            {!application ? (
+              <form className="pa-form" onSubmit={handleSubmit}>
+                <div className="pa-intro">
+                  Lengkapi informasi berikut untuk mengajukan kerja sama
+                  dengan Aksara Bawana. Kolom bertanda * wajib diisi.
+                </div>
 
-              <div className="pa-letterhead-text">
-                <h1>AKSARA BAWANA</h1>
-                <p>
-                  Gg. PJKA, No. 148, Rt.005/Rw.004, Pakis Kembar,
-                  Pakis, Malang – 65154
-                </p>
-                <p>
-                  Telp: 0851-6284-0311 | Email: aksarabawana@gmail.com
-                  | Web: aksarabawana.web.id
-                </p>
+                <div className="pa-section-title">
+                  <span>01</span>
+                  <div>
+                    <h3>Identitas Instansi</h3>
+                    <p>Informasi instansi atau perusahaan pengaju.</p>
+                  </div>
+                </div>
+
+                <div className="pa-grid">
+                  <label className="pa-field pa-full">
+                    Nama Instansi / Perusahaan *
+                    <input
+                      name="institution_name"
+                      value={form.institution_name}
+                      onChange={updateField}
+                      required
+                      maxLength={200}
+                      placeholder="Nama instansi atau perusahaan"
+                    />
+                  </label>
+
+                  <label className="pa-field pa-full">
+                    Alamat Instansi
+                    <textarea
+                      name="institution_address"
+                      value={form.institution_address}
+                      onChange={updateField}
+                      rows={2}
+                      maxLength={1000}
+                      placeholder="Alamat lengkap instansi"
+                    />
+                  </label>
+
+                  <label className="pa-field pa-full">
+                    Perihal Pengajuan *
+                    <input
+                      name="subject"
+                      value={form.subject}
+                      onChange={updateField}
+                      required
+                      maxLength={250}
+                      placeholder="Contoh: Permohonan Kerja Sama Publikasi"
+                    />
+                  </label>
+                </div>
+
+                <div className="pa-section-title">
+                  <span>02</span>
+                  <div>
+                    <h3>Rencana Kerja Sama</h3>
+                    <p>Jelaskan bentuk dan rencana kolaborasi.</p>
+                  </div>
+                </div>
+
+                <div className="pa-grid">
+                  <label className="pa-field pa-full">
+                    Bentuk Kerja Sama *
+                    <textarea
+                      name="cooperation_type"
+                      value={form.cooperation_type}
+                      onChange={updateField}
+                      required
+                      rows={3}
+                      maxLength={2000}
+                      placeholder="Jelaskan bentuk kerja sama yang diinginkan."
+                    />
+                  </label>
+
+                  <label className="pa-field">
+                    Ruang Lingkup — Pihak Pertama *
+                    <textarea
+                      name="scope_first_party"
+                      value={form.scope_first_party}
+                      onChange={updateField}
+                      required
+                      rows={4}
+                      maxLength={2000}
+                      placeholder="Kontribusi atau fasilitas pihak pertama."
+                    />
+                  </label>
+
+                  <label className="pa-field">
+                    Ruang Lingkup — Pihak Kedua *
+                    <textarea
+                      name="scope_second_party"
+                      value={form.scope_second_party}
+                      onChange={updateField}
+                      required
+                      rows={4}
+                      maxLength={2000}
+                      placeholder="Kontribusi atau fasilitas pihak kedua."
+                    />
+                  </label>
+
+                  <label className="pa-field">
+                    Waktu Pelaksanaan *
+                    <input
+                      name="implementation_period"
+                      value={form.implementation_period}
+                      onChange={updateField}
+                      required
+                      maxLength={200}
+                      placeholder="Tanggal atau periode pelaksanaan"
+                    />
+                  </label>
+
+                  <label className="pa-field">
+                    Lokasi Pelaksanaan *
+                    <input
+                      name="implementation_location"
+                      value={form.implementation_location}
+                      onChange={updateField}
+                      required
+                      maxLength={250}
+                      placeholder="Lokasi kegiatan"
+                    />
+                  </label>
+
+                  <label className="pa-field pa-full">
+                    Tujuan dan Manfaat Kerja Sama *
+                    <textarea
+                      name="purpose_benefit"
+                      value={form.purpose_benefit}
+                      onChange={updateField}
+                      required
+                      rows={4}
+                      maxLength={3000}
+                      placeholder="Jelaskan tujuan serta manfaat bagi kedua belah pihak."
+                    />
+                  </label>
+                </div>
+
+                <div className="pa-section-title">
+                  <span>03</span>
+                  <div>
+                    <h3>Narahubung</h3>
+                    <p>Kontak yang dapat dihubungi untuk koordinasi.</p>
+                  </div>
+                </div>
+
+                <div className="pa-grid">
+                  <label className="pa-field">
+                    Nama Narahubung *
+                    <input
+                      name="contact_name"
+                      value={form.contact_name}
+                      onChange={updateField}
+                      required
+                      maxLength={150}
+                      placeholder="Nama lengkap"
+                    />
+                  </label>
+
+                  <label className="pa-field">
+                    Jabatan *
+                    <input
+                      name="contact_position"
+                      value={form.contact_position}
+                      onChange={updateField}
+                      required
+                      maxLength={150}
+                      placeholder="Jabatan"
+                    />
+                  </label>
+
+                  <label className="pa-field">
+                    Nomor Telepon *
+                    <input
+                      name="contact_phone"
+                      value={form.contact_phone}
+                      onChange={updateField}
+                      required
+                      maxLength={30}
+                      placeholder="08xxxxxxxxxx"
+                    />
+                  </label>
+
+                  <label className="pa-field">
+                    Email *
+                    <input
+                      type="email"
+                      name="contact_email"
+                      value={form.contact_email}
+                      onChange={updateField}
+                      required
+                      maxLength={200}
+                      placeholder="nama@email.com"
+                    />
+                  </label>
+                </div>
+
+                <div className="pa-section-title">
+                  <span>04</span>
+                  <div>
+                    <h3>Penanggung Jawab Pengajuan</h3>
+                    <p>Nama pimpinan yang dicantumkan pada dokumen.</p>
+                  </div>
+                </div>
+
+                <div className="pa-grid">
+                  <label className="pa-field">
+                    Nama Pimpinan *
+                    <input
+                      name="signatory_name"
+                      value={form.signatory_name}
+                      onChange={updateField}
+                      required
+                      maxLength={150}
+                      placeholder="Nama pimpinan instansi"
+                    />
+                  </label>
+
+                  <label className="pa-field">
+                    Jabatan Pimpinan *
+                    <input
+                      name="signatory_position"
+                      value={form.signatory_position}
+                      onChange={updateField}
+                      required
+                      maxLength={150}
+                      placeholder="Jabatan pimpinan"
+                    />
+                  </label>
+                </div>
+
+                {error && <div className="pa-error">{error}</div>}
+
+                <div className="pa-submit-area">
+                  <p>
+                    Pastikan seluruh informasi telah benar sebelum
+                    mengirim pengajuan.
+                  </p>
+                  <button type="submit" disabled={loading}>
+                    {loading ? "Mengirim Pengajuan..." : "Kirim Pengajuan"}
+                    {!loading && <span>↗</span>}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="pa-result">
+                <div className="pa-success-message">
+                  <div className="pa-success-icon">✓</div>
+                  <h3>Pengajuan Berhasil Dikirim</h3>
+                  <p>
+                    Pengajuan Anda telah tercatat. Nomor surat resmi:
+                  </p>
+                  <strong>{application.letter_number}</strong>
+
+                  <div className="pa-success-actions">
+                    <button type="button" onClick={handlePrint}>
+                      Cetak / Simpan PDF
+                    </button>
+                    <button
+                      type="button"
+                      className="pa-secondary-button"
+                      onClick={handleNewApplication}
+                    >
+                      Pengajuan Baru
+                    </button>
+                  </div>
+                </div>
+
+                <div id="partnership-print" className="pa-document">
+                  <header className="pa-letterhead">
+                    {logoUrl && (
+                      <img
+                        className="pa-document-logo"
+                        src={logoUrl}
+                        alt="Logo Aksara Bawana"
+                      />
+                    )}
+
+                    <div className="pa-letterhead-text">
+                      <h1>AKSARA BAWANA</h1>
+                      <p>
+                        Gg. PJKA, No. 148, Rt.005/Rw.004, Pakis Kembar,
+                        Pakis, Malang – 65154
+                      </p>
+                      <p>
+                        Telp: 0851-6284-0311 | Email: aksarabawana@gmail.com
+                        | Web: aksarabawana.web.id
+                      </p>
+                    </div>
+                  </header>
+
+                  <div className="pa-letterhead-rule" />
+
+                  <div className="pa-document-date">
+                    Malang, {formatDate(application.created_at)}
+                  </div>
+
+                  <div className="pa-document-meta">
+                    <div>
+                      <span>Nomor</span>
+                      <span>: {application.letter_number}</span>
+                    </div>
+                    <div>
+                      <span>Perihal</span>
+                      <span>: {application.subject}</span>
+                    </div>
+                  </div>
+
+                  <div className="pa-document-address">
+                    Yth. Pimpinan Aksara Bawana
+                    <br />
+                    di Tempat
+                  </div>
+
+                  <p className="pa-document-paragraph">Dengan hormat,</p>
+
+                  <p className="pa-document-paragraph">
+                    Yang bertanda tangan di bawah ini, mewakili{" "}
+                    <strong>{application.institution_name}</strong>
+                    {application.institution_address
+                      ? ` yang beralamat di ${application.institution_address}`
+                      : ""}
+                    , bermaksud mengajukan permohonan kerja sama dengan
+                    Aksara Bawana. Adapun rincian rencana kerja sama yang
+                    kami ajukan adalah sebagai berikut:
+                  </p>
+
+                  <table className="pa-document-table">
+                    <tbody>
+                      <tr>
+                        <th>1.</th>
+                        <th>Bentuk Kerja Sama</th>
+                        <td>{application.cooperation_type}</td>
+                      </tr>
+                      <tr>
+                        <th>2.</th>
+                        <th>Ruang Lingkup</th>
+                        <td>
+                          <p>
+                            <strong>Pihak Pertama:</strong>
+                            <br />
+                            {application.scope_first_party}
+                          </p>
+                          <p>
+                            <strong>Pihak Kedua:</strong>
+                            <br />
+                            {application.scope_second_party}
+                          </p>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>3.</th>
+                        <th>Waktu Pelaksanaan</th>
+                        <td>{application.implementation_period}</td>
+                      </tr>
+                      <tr>
+                        <th>4.</th>
+                        <th>Lokasi Pelaksanaan</th>
+                        <td>{application.implementation_location}</td>
+                      </tr>
+                      <tr>
+                        <th>5.</th>
+                        <th>Tujuan / Manfaat</th>
+                        <td>{application.purpose_benefit}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                  <p className="pa-document-paragraph">
+                    Untuk koordinasi lebih lanjut, berikut narahubung
+                    yang dapat dihubungi:
+                  </p>
+
+                  <table className="pa-contact-table">
+                    <tbody>
+                      <tr>
+                        <td>Nama</td>
+                        <td>: {application.contact_name}</td>
+                      </tr>
+                      <tr>
+                        <td>Jabatan</td>
+                        <td>: {application.contact_position}</td>
+                      </tr>
+                      <tr>
+                        <td>No. Telepon</td>
+                        <td>: {application.contact_phone}</td>
+                      </tr>
+                      <tr>
+                        <td>Email</td>
+                        <td>: {application.contact_email}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                  <p className="pa-document-paragraph">
+                    Demikian permohonan kerja sama ini kami sampaikan.
+                    Besar harapan kami agar rencana kerja sama ini dapat
+                    ditindaklanjuti dan memberikan manfaat bagi kedua
+                    belah pihak. Atas perhatian dan kerja samanya, kami
+                    ucapkan terima kasih.
+                  </p>
+
+                  <div className="pa-signatures">
+                    <div>
+                      <p>Pimpinan Instansi / Perusahaan Pengaju,</p>
+                      <div className="pa-sign-space" />
+                      <strong>{application.signatory_name}</strong>
+                      <span>{application.signatory_position}</span>
+                    </div>
+
+                    <div>
+                      <p>Pimpinan / Direktur Aksara Bawana,</p>
+                      <div className="pa-sign-space" />
+                      <strong>M. Dimas Alhamdani., S.Pd., MOS</strong>
+                      <span>Pimpinan / Direktur</span>
+                    </div>
+                  </div>
+
+                  <footer className="pa-document-footer">
+                    AKSARA BAWANA — Setiap Gagasan Punya Ruang
+                  </footer>
+                </div>
               </div>
-            </header>
-
-            <div className="pa-letterhead-rule" />
-
-            <div className="pa-document-date">
-              Malang, {formatDate(application.created_at)}
-            </div>
-
-            <div className="pa-document-meta">
-              <div>
-                <span>Nomor</span>
-                <span>: {application.letter_number}</span>
-              </div>
-              <div>
-                <span>Perihal</span>
-                <span>: {application.subject}</span>
-              </div>
-            </div>
-
-            <div className="pa-document-address">
-              Yth. Pimpinan Aksara Bawana
-              <br />
-              di Tempat
-            </div>
-
-            <p className="pa-document-paragraph">
-              Dengan hormat,
-            </p>
-
-            <p className="pa-document-paragraph">
-              Yang bertanda tangan di bawah ini, mewakili{" "}
-              <strong>{application.institution_name}</strong>
-              {application.institution_address
-                ? ` yang beralamat di ${application.institution_address}`
-                : ""}
-              , bermaksud mengajukan permohonan kerja sama dengan Aksara
-              Bawana. Adapun rincian rencana kerja sama yang kami ajukan
-              adalah sebagai berikut:
-            </p>
-
-            <table className="pa-document-table">
-              <tbody>
-                <tr>
-                  <th>1.</th>
-                  <th>Bentuk Kerja Sama</th>
-                  <td>{application.cooperation_type}</td>
-                </tr>
-                <tr>
-                  <th>2.</th>
-                  <th>Ruang Lingkup</th>
-                  <td>
-                    <p>
-                      <strong>Pihak Pertama:</strong>
-                      <br />
-                      {application.scope_first_party}
-                    </p>
-                    <p>
-                      <strong>Pihak Kedua:</strong>
-                      <br />
-                      {application.scope_second_party}
-                    </p>
-                  </td>
-                </tr>
-                <tr>
-                  <th>3.</th>
-                  <th>Waktu Pelaksanaan</th>
-                  <td>{application.implementation_period}</td>
-                </tr>
-                <tr>
-                  <th>4.</th>
-                  <th>Lokasi Pelaksanaan</th>
-                  <td>{application.implementation_location}</td>
-                </tr>
-                <tr>
-                  <th>5.</th>
-                  <th>Tujuan / Manfaat</th>
-                  <td>{application.purpose_benefit}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <p className="pa-document-paragraph">
-              Untuk koordinasi lebih lanjut, berikut narahubung yang dapat
-              dihubungi:
-            </p>
-
-            <table className="pa-contact-table">
-              <tbody>
-                <tr>
-                  <td>Nama</td>
-                  <td>: {application.contact_name}</td>
-                </tr>
-                <tr>
-                  <td>Jabatan</td>
-                  <td>: {application.contact_position}</td>
-                </tr>
-                <tr>
-                  <td>No. Telepon</td>
-                  <td>: {application.contact_phone}</td>
-                </tr>
-                <tr>
-                  <td>Email</td>
-                  <td>: {application.contact_email}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <p className="pa-document-paragraph">
-              Demikian permohonan kerja sama ini kami sampaikan. Besar
-              harapan kami agar rencana kerja sama ini dapat ditindaklanjuti
-              dan memberikan manfaat bagi kedua belah pihak. Atas perhatian
-              dan kerja samanya, kami ucapkan terima kasih.
-            </p>
-
-            <div className="pa-signatures">
-              <div>
-                <p>Pimpinan Instansi / Perusahaan Pengaju,</p>
-                <div className="pa-sign-space" />
-                <strong>{application.signatory_name}</strong>
-                <span>{application.signatory_position}</span>
-              </div>
-
-              <div>
-                <p>Pimpinan / Direktur Aksara Bawana,</p>
-                <div className="pa-sign-space" />
-                <strong>M. Dimas Alhamdani., S.Pd., MOS</strong>
-                <span>Pimpinan / Direktur</span>
-              </div>
-            </div>
-
-            <footer className="pa-document-footer">
-              AKSARA BAWANA — Setiap Gagasan Punya Ruang
-            </footer>
+            )}
           </div>
         </div>
       )}
 
       <style jsx>{`
         .partnership-application {
-          padding: 70px 22px;
+          padding: 65px 22px;
           background: #faf7f0;
           color: #33201f;
         }
 
-        .pa-container {
-          max-width: 1000px;
-          margin: 0 auto;
-        }
-
-        .pa-heading {
-          max-width: 720px;
-          margin: 0 auto 45px;
+        .pa-invitation {
+          max-width: 760px;
+          margin: auto;
+          padding: 45px 25px;
           text-align: center;
         }
 
@@ -575,38 +642,132 @@ export default function PartnershipApplication() {
           letter-spacing: 2px;
         }
 
-        .pa-heading h2 {
+        .pa-invitation h2 {
           margin: 15px 0;
           color: #651f2a;
-          font-size: clamp(30px, 5vw, 48px);
-          line-height: 1.12;
+          font-size: clamp(30px, 5vw, 46px);
+          line-height: 1.15;
         }
 
-        .pa-heading p,
-        .pa-section-title p {
+        .pa-invitation p {
+          max-width: 610px;
+          margin: 0 auto 25px;
           color: #786c65;
-          line-height: 1.7;
+          font-size: 15px;
+          line-height: 1.8;
         }
 
-        .pa-form {
-          padding: clamp(22px, 5vw, 48px);
-          background: #fff;
-          border: 1px solid #e9dfd0;
-          border-radius: 18px;
-          box-shadow: 0 18px 55px rgba(54, 29, 25, 0.07);
+        .pa-open-button {
+          display: inline-flex;
+          align-items: center;
+          gap: 25px;
+          padding: 16px 25px;
+          border: 0;
+          border-radius: 7px;
+          background: #702631;
+          color: white;
+          font-size: 14px;
+          font-weight: 800;
+          cursor: pointer;
+          transition: 0.25s;
+        }
+
+        .pa-open-button:hover {
+          background: #4d1821;
+          transform: translateY(-3px);
+          box-shadow: 0 10px 25px rgba(80, 25, 33, 0.2);
+        }
+
+        .pa-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 99999;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          background: rgba(24, 13, 14, 0.76);
+          backdrop-filter: blur(7px);
+          animation: paFade 0.2s ease;
+        }
+
+        .pa-modal {
+          display: flex;
+          flex-direction: column;
+          width: min(100%, 900px);
+          max-height: min(90vh, 900px);
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.4);
+          border-radius: 17px;
+          background: #faf7f0;
+          box-shadow: 0 25px 90px rgba(0, 0, 0, 0.3);
+          animation: paRise 0.3s ease;
+        }
+
+        .pa-modal-header {
+          position: relative;
+          z-index: 2;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-shrink: 0;
+          padding: 23px 30px;
+          border-bottom: 1px solid #e9dfd0;
+          background: white;
+        }
+
+        .pa-modal-header h2 {
+          margin: 7px 0 0;
+          color: #651f2a;
+          font-size: 24px;
+        }
+
+        .pa-close-button {
+          display: grid;
+          place-items: center;
+          width: 40px;
+          height: 40px;
+          border: 1px solid #e8ded4;
+          border-radius: 50%;
+          background: white;
+          color: #702631;
+          font-size: 27px;
+          cursor: pointer;
+          transition: 0.2s;
+        }
+
+        .pa-close-button:hover {
+          background: #702631;
+          color: white;
+        }
+
+        .pa-close-button:disabled {
+          opacity: 0.4;
+          cursor: not-allowed;
+        }
+
+        .pa-form,
+        .pa-result {
+          overflow-y: auto;
+          padding: 25px 30px 35px;
+        }
+
+        .pa-intro {
+          padding: 15px 17px;
+          border-left: 3px solid #a77b3d;
+          background: #f3ede3;
+          color: #75675d;
+          font-size: 13px;
+          line-height: 1.7;
         }
 
         .pa-section-title {
           display: flex;
           align-items: flex-start;
           gap: 15px;
-          margin: 34px 0 22px;
-          padding-bottom: 15px;
-          border-bottom: 1px solid #eee5da;
-        }
-
-        .pa-section-title:first-child {
-          margin-top: 0;
+          margin: 30px 0 20px;
+          padding-bottom: 13px;
+          border-bottom: 1px solid #e9dfd0;
         }
 
         .pa-section-title > span {
@@ -614,9 +775,9 @@ export default function PartnershipApplication() {
           place-items: center;
           flex: 0 0 34px;
           height: 34px;
-          color: #fff;
-          background: #702631;
           border-radius: 50%;
+          background: #702631;
+          color: white;
           font-size: 12px;
           font-weight: 800;
         }
@@ -624,52 +785,53 @@ export default function PartnershipApplication() {
         .pa-section-title h3 {
           margin: 0 0 5px;
           color: #63232c;
-          font-size: 19px;
+          font-size: 18px;
         }
 
         .pa-section-title p {
           margin: 0;
-          font-size: 13px;
+          color: #786c65;
+          font-size: 12px;
         }
 
         .pa-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 20px;
-        }
-
-        .pa-field {
-          display: flex;
-          flex-direction: column;
-          gap: 9px;
-          color: #493c37;
-          font-size: 13px;
-          font-weight: 700;
+          gap: 18px;
         }
 
         .pa-full {
           grid-column: 1 / -1;
         }
 
+        .pa-field {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          color: #493c37;
+          font-size: 13px;
+          font-weight: 700;
+        }
+
         .pa-field input,
         .pa-field textarea {
-          width: 100%;
           box-sizing: border-box;
-          padding: 13px 14px;
+          width: 100%;
+          padding: 12px 13px;
           border: 1px solid #e4d9cc;
-          border-radius: 9px;
-          background: #fffdfa;
-          color: #302522;
-          font: inherit;
-          font-size: 14px;
-          font-weight: 400;
+          border-radius: 8px;
           outline: none;
-          transition: border-color 0.2s, box-shadow 0.2s;
+          background: white;
+          color: #302522;
+          font-family: inherit;
+          font-size: 13px;
+          font-weight: 400;
+          transition: 0.2s;
         }
 
         .pa-field textarea {
+          min-height: 85px;
           resize: vertical;
-          min-height: 90px;
           line-height: 1.6;
         }
 
@@ -684,13 +846,13 @@ export default function PartnershipApplication() {
           align-items: center;
           justify-content: space-between;
           gap: 20px;
-          margin-top: 35px;
-          padding-top: 25px;
-          border-top: 1px solid #eee5da;
+          margin-top: 30px;
+          padding-top: 22px;
+          border-top: 1px solid #e9dfd0;
         }
 
         .pa-submit-area p {
-          max-width: 420px;
+          max-width: 390px;
           color: #82766e;
           font-size: 12px;
           line-height: 1.6;
@@ -701,10 +863,10 @@ export default function PartnershipApplication() {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 15px;
-          padding: 15px 22px;
+          gap: 12px;
+          padding: 14px 20px;
           border: 0;
-          border-radius: 8px;
+          border-radius: 7px;
           background: #702631;
           color: white;
           font-size: 13px;
@@ -716,7 +878,6 @@ export default function PartnershipApplication() {
         .pa-submit-area button:hover,
         .pa-success-actions button:hover {
           background: #4d1821;
-          transform: translateY(-2px);
         }
 
         .pa-submit-area button:disabled {
@@ -725,7 +886,7 @@ export default function PartnershipApplication() {
         }
 
         .pa-error {
-          margin-top: 20px;
+          margin-top: 18px;
           padding: 13px 15px;
           border-radius: 8px;
           background: #fff0ed;
@@ -733,16 +894,11 @@ export default function PartnershipApplication() {
           font-size: 13px;
         }
 
-        .pa-success {
-          max-width: 1000px;
-          margin: 0 auto;
-        }
-
         .pa-success-message {
-          margin-bottom: 30px;
-          padding: 30px;
+          margin-bottom: 25px;
+          padding: 25px;
           border: 1px solid #e6d9c7;
-          border-radius: 14px;
+          border-radius: 12px;
           background: white;
           text-align: center;
         }
@@ -750,31 +906,30 @@ export default function PartnershipApplication() {
         .pa-success-icon {
           display: grid;
           place-items: center;
-          width: 48px;
-          height: 48px;
-          margin: 0 auto 15px;
+          width: 45px;
+          height: 45px;
+          margin: 0 auto 12px;
           border-radius: 50%;
           background: #e7f4e8;
           color: #26733c;
-          font-size: 25px;
+          font-size: 24px;
           font-weight: 800;
         }
 
-        .pa-success-message h2 {
+        .pa-success-message h3 {
           color: #63232c;
         }
 
         .pa-success-message p {
           color: #786c65;
-          line-height: 1.7;
+          font-size: 13px;
         }
 
         .pa-success-message > strong {
           display: block;
-          margin: 18px 0;
+          margin: 15px 0;
           color: #8b642e;
-          font-size: 20px;
-          letter-spacing: 0.5px;
+          font-size: 19px;
         }
 
         .pa-success-actions {
@@ -782,7 +937,7 @@ export default function PartnershipApplication() {
           justify-content: center;
           flex-wrap: wrap;
           gap: 10px;
-          margin-top: 20px;
+          margin-top: 18px;
         }
 
         .pa-success-actions .pa-secondary-button {
@@ -802,7 +957,7 @@ export default function PartnershipApplication() {
           font-family: "Times New Roman", serif;
           font-size: 11pt;
           line-height: 1.45;
-          box-shadow: 0 5px 30px rgba(0, 0, 0, 0.12);
+          box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
         }
 
         .pa-letterhead {
@@ -866,8 +1021,8 @@ export default function PartnershipApplication() {
         .pa-document-table,
         .pa-contact-table {
           width: 100%;
-          border-collapse: collapse;
           margin: 15px 0;
+          border-collapse: collapse;
           font-size: 10.5pt;
         }
 
@@ -875,8 +1030,8 @@ export default function PartnershipApplication() {
         .pa-document-table td {
           padding: 8px;
           border: 1px solid #555;
-          vertical-align: top;
           text-align: left;
+          vertical-align: top;
         }
 
         .pa-document-table th:first-child {
@@ -941,7 +1096,49 @@ export default function PartnershipApplication() {
           letter-spacing: 1px;
         }
 
-        @media (max-width: 700px) {
+        @keyframes paFade {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        @keyframes paRise {
+          from {
+            opacity: 0;
+            transform: translateY(18px) scale(0.98);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+
+        @media (max-width: 650px) {
+          .partnership-application {
+            padding: 35px 15px;
+          }
+
+          .pa-overlay {
+            padding: 8px;
+          }
+
+          .pa-modal {
+            max-height: 94vh;
+            border-radius: 12px;
+          }
+
+          .pa-modal-header {
+            padding: 18px;
+          }
+
+          .pa-modal-header h2 {
+            font-size: 19px;
+          }
+
+          .pa-form,
+          .pa-result {
+            padding: 18px;
+          }
+
           .pa-grid {
             grid-template-columns: 1fr;
           }

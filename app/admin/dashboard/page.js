@@ -17,6 +17,7 @@ const menus = [
   { icon: "◫", label: "Konten Website", href: "/admin/content" },
   { icon: "✉", label: "Pesan Masuk", href: "/admin/messages" },
   { icon: "♙", label: "Recruitment", href: "/admin/recruitment" },
+  { icon: "▧", label: "Pengajuan Kerja Sama", href: "/admin/partnership" },
   { icon: "◉", label: "Customer Service", href: "/admin/customer-service" },
 ];
 
@@ -28,9 +29,11 @@ export default function AdminDashboard() {
   const [logoUrl, setLogoUrl] = useState("");
   const [logoError, setLogoError] = useState(false);
   const [loading, setLoading] = useState(true);
+
   const [stats, setStats] = useState({
     news: 0,
     messages: 0,
+    partnerships: 0,
   });
 
   useEffect(() => {
@@ -44,27 +47,43 @@ export default function AdminDashboard() {
 
       setEmail(data.user.email || "Administrator");
 
-      const [newsResult, messagesResult, siteResult] =
-        await Promise.all([
-          supabase.from("news").select("id", {
-            count: "exact",
-            head: true,
-          }),
-          supabase.from("inquiries").select("id", {
-            count: "exact",
-            head: true,
-          }),
-          supabase
-            .from("site_content")
-            .select("content")
-            .limit(1)
-            .maybeSingle(),
-        ]);
+      const [
+        newsResult,
+        messagesResult,
+        partnershipResult,
+        siteResult,
+      ] = await Promise.all([
+        supabase.from("news").select("id", {
+          count: "exact",
+          head: true,
+        }),
+        supabase.from("inquiries").select("id", {
+          count: "exact",
+          head: true,
+        }),
+        supabase.from("partnership_applications").select("id", {
+          count: "exact",
+          head: true,
+        }),
+        supabase
+          .from("site_content")
+          .select("content")
+          .limit(1)
+          .maybeSingle(),
+      ]);
 
       setStats({
         news: newsResult.count ?? 0,
         messages: messagesResult.count ?? 0,
+        partnerships: partnershipResult.count ?? 0,
       });
+
+      if (partnershipResult.error) {
+        console.error(
+          "Gagal mengambil statistik pengajuan kerja sama:",
+          partnershipResult.error
+        );
+      }
 
       if (siteResult.error) {
         console.error("Gagal mengambil logo website:", siteResult.error);
@@ -271,6 +290,26 @@ export default function AdminDashboard() {
 
               <article className="dashboard-stat-card">
                 <div className="dashboard-stat-top">
+                  <span className="dashboard-stat-icon dark">▧</span>
+                  <span className="dashboard-stat-caption">
+                    KEMITRAAN
+                  </span>
+                </div>
+                <strong>{stats.partnerships}</strong>
+                <span className="dashboard-stat-title">
+                  Pengajuan Kerja Sama
+                </span>
+                <small>Total permohonan yang masuk</small>
+                <Link
+                  href="/admin/partnership"
+                  className="dashboard-stat-link"
+                >
+                  Kelola pengajuan <span>↗</span>
+                </Link>
+              </article>
+
+              <article className="dashboard-stat-card">
+                <div className="dashboard-stat-top">
                   <span className="dashboard-stat-icon dark">✳</span>
                   <span className="dashboard-stat-caption">
                     EKOSISTEM
@@ -349,6 +388,19 @@ export default function AdminDashboard() {
                 <strong>Recruitment</strong>
                 <small>
                   Kelola pendaftaran dan berkas calon anggota Aksara Bawana.
+                </small>
+                <b>↗</b>
+              </Link>
+
+              <Link
+                href="/admin/partnership"
+                className="dashboard-quick-link"
+              >
+                <span className="dashboard-quick-icon orange">▧</span>
+                <strong>Pengajuan Kerja Sama</strong>
+                <small>
+                  Periksa permohonan, ubah status, dan cetak dokumen
+                  pengajuan kerja sama.
                 </small>
                 <b>↗</b>
               </Link>

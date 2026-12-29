@@ -5,7 +5,6 @@ import ScrollReveal from "./ScrollReveal";
 import VisitorContactForm from "./VisitorContactForm";
 import BusinessUnits from "./BusinessUnits";
 import DirectorProfile from "./DirectorProfile";
-import NewsPopup from "./NewsPopup";
 import RecruitmentSection from "./RecruitmentSection";
 import PartnershipApplication from "./PartnershipApplication";
 
@@ -164,6 +163,16 @@ function normalizeSocialUrl(value, platform) {
   }
 
   return `https://www.tiktok.com/@${username}`;
+}
+
+function formatNewsDate(value) {
+  if (!value) return "";
+
+  return new Date(value).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 export default async function Home() {
@@ -428,31 +437,44 @@ export default async function Home() {
           </div>
 
           {news.length > 0 ? (
-            <div className="hot-news-editorial-grid">
-              <div className="hot-news-featured">
-                <NewsPopup item={news[0]} variant="featured" />
-              </div>
-
-              {news.length > 1 && (
-                <div className="hot-news-secondary">
-                  <div className="hot-news-secondary-heading">
-                    <span>BERITA TERBARU</span>
-                    <span>
-                      {String(news.length - 1).padStart(2, "0")} STORIES
-                    </span>
-                  </div>
-
-                  <div className="hot-news-secondary-list">
-                    {news.slice(1).map((item) => (
-                      <NewsPopup
-                        item={item}
-                        key={item.id}
-                        variant="default"
+            <div className="hot-news-horizontal">
+              {news.map((item) => (
+                <a
+                  href={`/berita/${encodeURIComponent(item.slug || item.id)}`}
+                  className="hot-news-mini-card"
+                  key={item.id}
+                  aria-label={`Baca berita: ${item.title}`}
+                >
+                  <div className="hot-news-mini-image">
+                    {item.cover_image ? (
+                      <img
+                        src={item.cover_image}
+                        alt={item.title}
+                        loading="lazy"
                       />
-                    ))}
+                    ) : (
+                      <div className="hot-news-mini-placeholder">
+                        <span>AKSARA BAWANA</span>
+                      </div>
+                    )}
                   </div>
-                </div>
-              )}
+
+                  <div className="hot-news-mini-content">
+                    <div className="hot-news-mini-meta">
+                      <span>{item.category || "Berita"}</span>
+                      <time dateTime={item.published_at || item.created_at}>
+                        {formatNewsDate(
+                          item.published_at || item.created_at
+                        )}
+                      </time>
+                    </div>
+
+                    <h3>{item.title}</h3>
+
+                    {item.excerpt && <p>{item.excerpt}</p>}
+                  </div>
+                </a>
+              ))}
             </div>
           ) : (
             <div className="hot-news-empty">
@@ -613,7 +635,8 @@ export default async function Home() {
           </a>
 
           <p>
-            Ideas into impact. © {new Date().getFullYear()} Aksara Bawana.
+            Aksara Bawana - Berkarya dengan Aksara, Menembus Cakrawala. ©{" "}
+            {new Date().getFullYear()}
           </p>
 
           <a href="#beranda">Kembali ke atas ↑</a>

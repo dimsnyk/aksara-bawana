@@ -9189,51 +9189,45 @@ html {
     font-size: 12px;
   }
 }
+
 /* ==========================================
-   WHAT WE DO - HORIZONTAL SCROLL MOBILE
+   BUSINESS UNITS - MOBILE HORIZONTAL SCROLL
 ========================================== */
 
 @media screen and (max-width: 600px) {
-  #layanan {
-    overflow: hidden !important;
-  }
-
-  #layanan .services-heading {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
-  #layanan .services-heading > p {
-    max-width: 100%;
-  }
-
-  #layanan .business-units,
-  #layanan .business-units-grid,
-  #layanan .services-grid {
+  #layanan .service-grid {
     display: flex !important;
+    flex-direction: row !important;
     flex-wrap: nowrap !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
     overflow-x: auto !important;
     overflow-y: hidden !important;
+
+    gap: 14px !important;
+    padding: 12px 20px 25px !important;
+
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
-    gap: 14px !important;
-    padding: 8px 20px 22px !important;
+
     scrollbar-width: none;
   }
 
-  #layanan .business-units::-webkit-scrollbar,
-  #layanan .business-units-grid::-webkit-scrollbar,
-  #layanan .services-grid::-webkit-scrollbar {
-    display: none;
+  #layanan .service-grid::-webkit-scrollbar {
+    display: none !important;
   }
 
-  #layanan .business-units > *,
-  #layanan .business-units-grid > *,
-  #layanan .services-grid > * {
+  #layanan .service-card {
     flex: 0 0 82% !important;
     width: 82% !important;
+    min-width: 82% !important;
     max-width: 340px !important;
+
+    margin: 0 !important;
     scroll-snap-align: start;
+    white-space: normal !important;
   }
 }

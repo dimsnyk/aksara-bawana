@@ -90,211 +90,270 @@ export default function NewsPopup({ item, variant = "default" }) {
 
       {open && (
         <div
-          className="news-fullscreen-overlay"
-          onClick={() => setOpen(false)}
+          className="news-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setOpen(false);
+            }
+          }}
         >
           <article
-            className="news-fullscreen-modal"
+            className="news-modal"
             role="dialog"
             aria-modal="true"
             aria-label={item.title}
-            onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
-              className="news-fullscreen-close"
+              className="news-modal-close"
               onClick={() => setOpen(false)}
               aria-label="Tutup berita"
             >
               ×
             </button>
 
-            <div className="news-fullscreen-scroll">
-              {item.cover_image && (
-                <div className="news-fullscreen-image">
-                  <img src={item.cover_image} alt={item.title} />
-                </div>
-              )}
+            <div className="news-modal-scroll">
+              <div className="news-modal-heading">
+                {item.cover_image ? (
+                  <div className="news-modal-cover">
+                    <img src={item.cover_image} alt={item.title} />
+                  </div>
+                ) : (
+                  <div className="news-modal-cover news-modal-placeholder">
+                    <span>AB</span>
+                    <small>AKSARA BAWANA MEDIA</small>
+                  </div>
+                )}
 
-              <div className="news-fullscreen-content">
-                <div className="news-fullscreen-meta">
-                  <span>{item.category || "Berita"}</span>
-                  <span>
-                    {formatDate(item.published_at || item.created_at)}
+                <div className="news-modal-heading-text">
+                  <span className="news-modal-eyebrow">
+                    {item.category || "BERITA AKSARA BAWANA"}
                   </span>
+
+                  <h2>{item.title}</h2>
+
+                  <div className="news-modal-date">
+                    {formatDate(item.published_at || item.created_at)}
+                  </div>
+
+                  <div className="news-modal-author">
+                    Oleh {item.author || "Redaksi Aksara Bawana"}
+                  </div>
                 </div>
+              </div>
 
-                <h2>{item.title}</h2>
+              <div className="news-modal-divider" />
 
-                <div className="news-fullscreen-author">
-                  Oleh {item.author || "Redaksi Aksara Bawana"}
-                </div>
+              <div className="news-modal-article">
+                <span className="news-modal-eyebrow">
+                  LATEST UPDATE
+                </span>
 
-                <div className="news-fullscreen-body">
+                <h3>Berita Aksara Bawana</h3>
+
+                <div className="news-modal-body">
                   {item.body ||
                     item.excerpt ||
                     "Isi berita belum tersedia."}
                 </div>
-
-                <div className="news-fullscreen-footer">
-                  AKSARA BAWANA — Setiap Gagasan Punya Ruang
-                </div>
               </div>
+
+              <footer className="news-modal-footer">
+                AKSARA BAWANA — Setiap Gagasan Punya Ruang
+              </footer>
             </div>
           </article>
         </div>
       )}
 
       <style jsx>{`
-        .news-fullscreen-overlay {
+        .news-modal-overlay {
           position: fixed !important;
           inset: 0 !important;
           z-index: 999999 !important;
           display: flex !important;
           align-items: center !important;
           justify-content: center !important;
-          padding: 20px !important;
+          padding: 24px !important;
           box-sizing: border-box !important;
-          background: rgba(15, 10, 11, 0.82) !important;
-          backdrop-filter: blur(8px);
-          cursor: pointer;
-          animation: newsOverlayIn 0.2s ease;
+          background: rgba(25, 10, 13, 0.82) !important;
+          backdrop-filter: blur(9px);
+          -webkit-backdrop-filter: blur(9px);
+          animation: newsFadeIn 0.2s ease;
         }
 
-        .news-fullscreen-modal {
+        .news-modal {
           position: relative !important;
-          display: flex !important;
-          flex-direction: column !important;
-          width: min(100%, 1050px) !important;
-          height: calc(100vh - 40px) !important;
-          height: calc(100dvh - 40px) !important;
-          max-height: 950px !important;
+          width: min(100%, 1065px) !important;
+          height: min(78vh, 760px) !important;
+          height: min(78dvh, 760px) !important;
           min-height: 0 !important;
           overflow: hidden !important;
-          border-radius: 16px !important;
-          background: #fff !important;
-          color: #241d1d;
-          box-shadow: 0 25px 90px rgba(0, 0, 0, 0.4);
-          cursor: default;
-          animation: newsModalIn 0.25s ease;
+          border-radius: 25px !important;
+          background: #fffdf9 !important;
+          color: #352426;
+          box-shadow: 0 25px 90px rgba(0, 0, 0, 0.3);
+          animation: newsRise 0.25s ease;
         }
 
-        .news-fullscreen-close {
-          position: absolute !important;
-          top: 16px !important;
-          right: 16px !important;
-          z-index: 20 !important;
-          display: grid !important;
-          place-items: center !important;
-          width: 43px !important;
-          height: 43px !important;
-          padding: 0 !important;
-          border: 1px solid rgba(255, 255, 255, 0.5) !important;
-          border-radius: 50% !important;
-          background: #702631 !important;
-          color: white !important;
-          font-size: 29px !important;
-          line-height: 1 !important;
-          cursor: pointer !important;
-          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-          transition: 0.2s ease;
-        }
-
-        .news-fullscreen-close:hover {
-          background: #4d1821 !important;
-          transform: scale(1.08);
-        }
-
-        .news-fullscreen-scroll {
-          flex: 1 1 auto !important;
-          min-height: 0 !important;
-          width: 100% !important;
-          overflow-x: hidden !important;
-          overflow-y: auto !important;
+        .news-modal-scroll {
+          width: 100%;
+          height: 100%;
+          overflow-x: hidden;
+          overflow-y: auto;
           overscroll-behavior: contain;
           -webkit-overflow-scrolling: touch;
           scrollbar-width: thin;
-          scrollbar-color: #a77b3d #f1ece5;
+          scrollbar-color: #b49a80 #f5eee7;
         }
 
-        .news-fullscreen-scroll::-webkit-scrollbar {
+        .news-modal-scroll::-webkit-scrollbar {
           width: 7px;
         }
 
-        .news-fullscreen-scroll::-webkit-scrollbar-thumb {
+        .news-modal-scroll::-webkit-scrollbar-thumb {
+          background: #b49a80;
           border-radius: 10px;
-          background: #a77b3d;
         }
 
-        .news-fullscreen-image {
-          width: 100%;
-          max-height: 430px;
+        .news-modal-close {
+          position: absolute !important;
+          top: 22px !important;
+          right: 24px !important;
+          z-index: 10 !important;
+          display: grid !important;
+          place-items: center !important;
+          width: 46px !important;
+          height: 46px !important;
+          padding: 0 !important;
+          border: none !important;
+          border-radius: 50% !important;
+          background: #f1e7e8 !important;
+          color: #702631 !important;
+          font-size: 29px !important;
+          font-weight: 700 !important;
+          line-height: 1 !important;
+          cursor: pointer !important;
+          transition: 0.2s ease;
+        }
+
+        .news-modal-close:hover {
+          background: #702631 !important;
+          color: white !important;
+          transform: rotate(90deg);
+        }
+
+        .news-modal-heading {
+          display: grid;
+          grid-template-columns: 185px minmax(0, 1fr);
+          align-items: center;
+          gap: 32px;
+          padding: 55px 50px 35px;
+        }
+
+        .news-modal-cover {
+          width: 185px;
+          height: 185px;
           overflow: hidden;
-          background: #f5f0e9;
+          border-radius: 16px;
+          background: #f0e8e7;
         }
 
-        .news-fullscreen-image img {
+        .news-modal-cover img {
           display: block;
           width: 100%;
-          max-height: 430px;
-          object-fit: contain;
-          object-position: center;
+          height: 100%;
+          object-fit: cover;
         }
 
-        .news-fullscreen-content {
-          max-width: 850px;
-          margin: 0 auto;
-          padding: 38px 45px 45px;
-          overflow-wrap: anywhere;
-        }
-
-        .news-fullscreen-meta {
+        .news-modal-placeholder {
           display: flex;
+          flex-direction: column;
           align-items: center;
-          flex-wrap: wrap;
-          gap: 12px;
-          margin-bottom: 20px;
-          color: #8a7770;
-          font-size: 12px;
+          justify-content: center;
+          gap: 8px;
+          color: #702631;
         }
 
-        .news-fullscreen-meta span:first-child {
-          padding: 7px 12px;
-          border-radius: 4px;
-          background: #702631;
-          color: white;
-          font-weight: 800;
+        .news-modal-placeholder span {
+          font-size: 50px;
+          font-weight: 900;
+        }
+
+        .news-modal-placeholder small {
+          font-size: 9px;
+          letter-spacing: 1px;
+        }
+
+        .news-modal-heading-text {
+          min-width: 0;
+          padding-right: 25px;
+        }
+
+        .news-modal-eyebrow {
+          display: block;
+          margin-bottom: 13px;
+          color: #8c3449;
+          font-size: 11px;
+          font-weight: 900;
+          letter-spacing: 3px;
           text-transform: uppercase;
         }
 
-        .news-fullscreen-content h2 {
-          margin: 0 0 18px;
-          color: #291d1e;
-          font-size: clamp(27px, 4vw, 42px);
+        .news-modal-heading-text h2 {
+          margin: 0 0 14px;
+          color: #702631;
+          font-size: clamp(25px, 3.2vw, 39px);
           font-weight: 800;
-          line-height: 1.25;
+          line-height: 1.2;
+          overflow-wrap: anywhere;
         }
 
-        .news-fullscreen-author {
-          margin-bottom: 25px;
-          padding-bottom: 18px;
-          border-bottom: 1px solid #eee6de;
-          color: #8a7770;
+        .news-modal-date {
+          margin-bottom: 8px;
+          color: #9a806f;
+          font-size: 13px;
+          font-weight: 700;
+        }
+
+        .news-modal-author {
+          color: #81716d;
           font-size: 13px;
         }
 
-        .news-fullscreen-body {
-          color: #453b38;
+        .news-modal-divider {
+          height: 1px;
+          margin: 0 50px;
+          background: #e8ded7;
+        }
+
+        .news-modal-article {
+          padding: 38px 50px 20px;
+        }
+
+        .news-modal-article .news-modal-eyebrow {
+          margin-bottom: 12px;
+        }
+
+        .news-modal-article h3 {
+          margin: 0 0 20px;
+          color: #702631;
+          font-size: 25px;
+          font-weight: 800;
+        }
+
+        .news-modal-body {
+          color: #625653;
           font-size: 15px;
-          line-height: 1.95;
+          line-height: 2;
           white-space: pre-wrap;
           overflow-wrap: anywhere;
         }
 
-        .news-fullscreen-footer {
-          margin-top: 40px;
-          padding-top: 15px;
-          border-top: 1px solid #e8ded4;
+        .news-modal-footer {
+          margin: 30px 50px 0;
+          padding: 18px 0 25px;
+          border-top: 1px solid #e8ded7;
           color: #702631;
           font-size: 11px;
           font-weight: 800;
@@ -302,12 +361,12 @@ export default function NewsPopup({ item, variant = "default" }) {
           text-align: center;
         }
 
-        @keyframes newsOverlayIn {
+        @keyframes newsFadeIn {
           from { opacity: 0; }
           to { opacity: 1; }
         }
 
-        @keyframes newsModalIn {
+        @keyframes newsRise {
           from {
             opacity: 0;
             transform: translateY(15px) scale(0.98);
@@ -318,50 +377,70 @@ export default function NewsPopup({ item, variant = "default" }) {
           }
         }
 
-        @media (max-width: 650px) {
-          .news-fullscreen-overlay {
-            padding: 8px !important;
+        @media (max-width: 700px) {
+          .news-modal-overlay {
+            padding: 12px !important;
           }
 
-          .news-fullscreen-modal {
+          .news-modal {
             width: 100% !important;
-            height: calc(100vh - 16px) !important;
-            height: calc(100dvh - 16px) !important;
-            border-radius: 12px !important;
+            height: 88vh !important;
+            height: 88dvh !important;
+            border-radius: 18px !important;
           }
 
-          .news-fullscreen-close {
-            top: 10px !important;
-            right: 10px !important;
-            width: 39px !important;
-            height: 39px !important;
+          .news-modal-close {
+            top: 12px !important;
+            right: 12px !important;
+            width: 40px !important;
+            height: 40px !important;
           }
 
-          .news-fullscreen-image {
-            max-height: 280px;
+          .news-modal-heading {
+            grid-template-columns: 1fr;
+            gap: 22px;
+            padding: 65px 22px 25px;
           }
 
-          .news-fullscreen-image img {
-            max-height: 280px;
+          .news-modal-cover {
+            width: 100%;
+            height: 220px;
           }
 
-          .news-fullscreen-content {
-            padding: 25px 20px 35px;
+          .news-modal-heading-text {
+            padding-right: 0;
           }
 
-          .news-fullscreen-content h2 {
+          .news-modal-heading-text h2 {
             font-size: 27px;
           }
 
-          .news-fullscreen-body {
+          .news-modal-divider {
+            margin: 0 22px;
+          }
+
+          .news-modal-article {
+            padding: 28px 22px 15px;
+          }
+
+          .news-modal-article h3 {
+            font-size: 22px;
+          }
+
+          .news-modal-body {
             font-size: 14px;
             line-height: 1.85;
+          }
+
+          .news-modal-footer {
+            margin-right: 22px;
+            margin-left: 22px;
           }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .news-fullscreen-overlay,
-          .news-fullscreen-modal {
+          .news-modal-overlay,
+          .news-modal {
             animation: none;
           }
         }

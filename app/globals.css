@@ -9136,49 +9136,56 @@ html {
     font-size: 15px;
   }
 }
-/* =========================================
-   FIX IKON BERUBAH MENJADI EMOJI DI iOS
-========================================= */
 
-/* Paksa simbol dekoratif menggunakan text presentation */
-.symbol,
-.icon,
-[class*="icon"],
-[class*="arrow"],
-[class*="chevron"],
-[class*="star"],
-[class*="shape"],
-[class*="decoration"] {
-  font-variant-emoji: text;
-}
+/* FIX HEADER MOBILE - TETAP SATU BARIS */
+@media (max-width: 700px) {
+  .navbar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    width: 100%;
+  }
 
-/* Prioritaskan font yang mendukung simbol monokrom */
-.symbol,
-.icon,
-[class*="icon"],
-[class*="arrow"],
-[class*="chevron"] {
-  font-family:
-    "Arial Unicode MS",
-    "Segoe UI Symbol",
-    "Noto Sans Symbols 2",
-    sans-serif;
-}
+  .brand {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    gap: 6px !important;
+  }
 
-/* Cegah emoji berwarna pada elemen ikon */
-svg {
-  display: inline-block;
-  flex-shrink: 0;
-}
+  .navbar-logo {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
 
-/* Konsistensi tampilan ikon pada Safari iOS */
-@supports (-webkit-touch-callout: none) {
-  .symbol,
-  .icon,
-  [class*="icon"],
-  [class*="arrow"],
-  [class*="chevron"] {
-    font-variant-emoji: text;
-    -webkit-font-smoothing: antialiased;
+  .navbar nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex: 1 1 auto !important;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .navbar nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navbar nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  .brand > span {
+    font-size: 12px;
   }
 }
